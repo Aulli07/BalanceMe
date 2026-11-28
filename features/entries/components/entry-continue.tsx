@@ -22,8 +22,12 @@ export function EntryContinue({
           onBlockedContinue?.();
         }
       }}
-      disabled={!canContinue}
-      className="mt-auto flex w-full items-center justify-center gap-1 rounded-2xl bg-[var(--forest)] px-5 py-3 text-[16px] font-bold text-[var(--surface)] shadow-lg shadow-[var(--forest)]/15 transition-all hover:bg-[var(--forest-dark)] active:scale-[.98] disabled:cursor-not-allowed disabled:bg-[var(--forest)]/80 disabled:text-[var(--surface)]/90 disabled:shadow-none"
+      aria-disabled={!canContinue}
+      className={`mt-auto flex w-full items-center justify-center gap-1 rounded-2xl bg-[var(--forest)] px-5 py-3 text-[16px] font-bold text-[var(--surface)] shadow-lg shadow-[var(--forest)]/15 transition-all active:scale-[.98] ${
+        canContinue
+          ? "hover:bg-[var(--forest-dark)]"
+          : "cursor-pointer opacity-90"
+      }`}
     >
       Continue
       <LuArrowRight className="size-5" aria-hidden="true" />

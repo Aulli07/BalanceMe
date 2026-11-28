@@ -75,11 +75,9 @@ function checkRepaymentError(
   if (totalOwed <= 0) {
     return "The selected purchases have no outstanding balance.";
   }
-  if (repaid < totalOwed) {
-    return `Repayment is short by ₦${(totalOwed - repaid).toLocaleString("en-NG")}.`;
-  }
+  
   if (repaid > totalOwed) {
-    return `Repayment exceeds the selected purchases' total owed by ₦${(repaid - totalOwed).toLocaleString("en-NG")}.`;
+    return `Repayment exceeds the selected purchases' In excess of ₦${(repaid - totalOwed).toLocaleString("en-NG")}.`;
   }
 }
 
