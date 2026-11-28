@@ -7,14 +7,17 @@ import {
   LuMoon,
   LuShieldCheck,
 } from "react-icons/lu";
+
 import Link from "next/link";
+
+
 
 export function ProfileSections() {
   return (
     <>
       <section className="mt-5" aria-label="BalanceMe membership">
-        <button
-          type="button"
+        <Link
+          href="/profile/premium"
           className="flex min-h-16 w-full items-center gap-2.5 rounded-2xl bg-[var(--forest)] px-3 text-left text-[var(--surface)] shadow-md shadow-[var(--forest)]/10 active:scale-[.985]"
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-[var(--lime)] text-[var(--forest)]">
@@ -33,7 +36,7 @@ export function ProfileSections() {
             className="size-5 shrink-0 text-[#d7e6c7]"
             aria-hidden="true"
           />
-        </button>
+        </Link>
       </section>
 
       <section className="mt-8" aria-labelledby="account-heading">
@@ -44,11 +47,15 @@ export function ProfileSections() {
           Your account
         </h2>
         <div className="overflow-hidden rounded-xl border border-[#e5e9dc] bg-[var(--surface)]/80">
-          <SettingRow
-            icon={LuBuilding2}
-            title="Business details"
-            subtitle="Name, contact and business category"
-          />
+          <Link
+            href="/profile/business-details"
+          >
+            <SettingRow
+              icon={LuBuilding2}
+              title="Business details"
+              subtitle="Name, contact and business category"
+            />
+          </Link>
           <div className="border-t border-[#edf0e7]" />
           <SettingRow
             icon={LuMoon}
