@@ -12,6 +12,8 @@ export function Footer() {
   const [addEntryOpen, setAddEntryOpen] = useState(false);
 
   const current = normalizePath(pathname);
+  if (current === "/profile/premium") return null;
+  
   const isActive = (to: string) => {
     const target = normalizePath(to);
     if (target === "/") return current === "/";
@@ -37,7 +39,9 @@ export function Footer() {
                 aria-label={link.title}
                 className="-mt-2 grid size-12 place-items-center justify-self-center rounded-2xl border-4 border-[#f6f6ee] bg-[#123d2b] text-[#cbf36a] shadow-lg shadow-[#1d4627]/20 transition-transform active:scale-95"
               >
-                {link.lightIcon && <link.lightIcon className="h-8 w-8 font-bold" />}
+                {link.lightIcon && (
+                  <link.lightIcon className="h-8 w-8 font-bold" />
+                )}
               </button>
             );
           }
@@ -50,11 +54,14 @@ export function Footer() {
               aria-label={link.title}
               className={[
                 "relative flex flex-col items-center justify-center gap-1 rounded-none bg-transparent py-1 text-[#879287] transition-colors",
-                active && "text-[#123d2b] before:absolute before:-top-1 before:h-0.5 before:w-7 before:rounded-full before:bg-[#5e8542] before:content-['']",
+                active &&
+                  "text-[#123d2b] before:absolute before:-top-1 before:h-0.5 before:w-7 before:rounded-full before:bg-[#5e8542] before:content-['']",
               ].join(" ")}
             >
               <span className="sr-only">{link.title}</span>
-              <span className="flex items-center justify-center">{link.lightIcon && <link.lightIcon className="h-6 w-6" />}</span>
+              <span className="flex items-center justify-center">
+                {link.lightIcon && <link.lightIcon className="h-6 w-6" />}
+              </span>
             </Link>
           );
         })}
