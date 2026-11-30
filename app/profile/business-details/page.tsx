@@ -36,7 +36,7 @@ export default function BusinessDetailsPage() {
 
   return (
     <main className="min-h-screen bg-[var(--paper)] px-5 pb-32 text-[var(--ink)]">
-      <header className="mx-auto flex min-h-16 max-w-xl items-center gap-3 pt-2">
+      <header className="mx-auto flex max-w-xl items-center gap-3 py-3">
         <Link
           href="/profile"
           aria-label="Back to profile"
@@ -52,16 +52,16 @@ export default function BusinessDetailsPage() {
       <div className="mx-auto max-w-xl">
         <form onSubmit={(event) => event.preventDefault()}>
           <section
-            className="border-t border-[var(--line)] py-6"
+            className="border-t border-[var(--forest)]/30 py-6"
             aria-labelledby="personal-details-heading"
           >
             <div className="mb-5 flex items-center gap-2.5">
-              <span className="grid size-8 place-items-center rounded-lg bg-[#e8efdf] text-[var(--forest)]">
-                <LuUserRound className="size-4" aria-hidden="true" />
+              <span className="grid size-8.5 place-items-center rounded-lg bg-[#e8efdf] text-[var(--forest)] border border-[var(--forest)]">
+                <LuUserRound className="size-5" aria-hidden="true" />
               </span>
               <h2
                 id="personal-details-heading"
-                className="text-sm font-extrabold text-[var(--ink)]"
+                className="text-md font-extrabold text-[var(--ink)]"
               >
                 Your details
               </h2>
@@ -92,18 +92,18 @@ export default function BusinessDetailsPage() {
           </section>
 
           <section
-            className="border-t border-[var(--line)] py-6"
+            className="border-t border-[var(--forest)]/20 py-6"
             aria-labelledby="business-details-heading"
           >
             <div className="mb-5 flex items-center gap-2.5">
-              <span className="grid size-8 place-items-center rounded-lg bg-[#e8efdf] text-[var(--forest)]">
-                <LuBuilding2 className="size-4" aria-hidden="true" />
+              <span className="grid size-8.5 place-items-center rounded-lg bg-[#e8efdf] text-[var(--forest)] border border-[var(--forest)]">
+                <LuBuilding2 className="size-5" aria-hidden="true" />
               </span>
               <h2
                 id="business-details-heading"
-                className="text-sm font-extrabold text-[var(--ink)]"
+                className="text-md font-extrabold text-[var(--ink)]"
               >
-                Business information
+                Your business
               </h2>
             </div>
 
