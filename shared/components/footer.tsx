@@ -13,7 +13,7 @@ export function Footer() {
 
   const current = normalizePath(pathname);
   if (current === "/profile/premium") return null;
-  
+
   const isActive = (to: string) => {
     const target = normalizePath(to);
     if (target === "/") return current === "/";
@@ -21,7 +21,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="fixed bottom-0 z-20 w-full border-t border-[#e8eeff] bg-[var(--paper)] px-6">
+    <footer className="fixed bottom-0 z-20 w-full border-t border-[#e8eeff] dark:border-none bg-[var(--paper)] px-6">
       <nav
         aria-label="Main navigation"
         className="mx-auto flex w-full justify-between items-center pb-2 pt-3"
