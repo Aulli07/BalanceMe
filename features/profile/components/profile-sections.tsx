@@ -1,3 +1,5 @@
+"use client";
+
 import {
   LuBadgeCheck,
   LuBuilding2,
@@ -9,10 +11,23 @@ import {
 } from "react-icons/lu";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
-
+import { useTheme } from "next-themes";
 
 export function ProfileSections() {
+  const { theme, setTheme } = useTheme();
+
+  /* The mounted state element is used alongside useEffect due to the light/dark mode changes. 
+  Once in effect, it displays the header UI*/
+  const [mounted, setMounted] = useState<boolean>(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
   return (
     <>
       <section className="mt-5" aria-label="BalanceMe membership">
@@ -25,15 +40,15 @@ export function ProfileSections() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-extrabold">Go Premium</span>
-            <span className="mt-1 block text-[11px] leading-tight text-[#d3e1ca]">
+            <span className="mt-1 block text-[11px] leading-tight text-[var(--lime)]">
               More room to grow your business
             </span>
           </span>
-          <span className="rounded-md bg-[#e0f0b9] px-1.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-[#28452d]">
+          <span className="rounded-md bg-[var(--lime)] px-1.5 py-1 text-[9px] font-extrabold uppercase tracking-wide text-[var(--forest-dark)]">
             Explore
           </span>
           <LuChevronRight
-            className="size-5 shrink-0 text-[#d7e6c7]"
+            className="size-5 shrink-0 text-[var(--lime)]"
             aria-hidden="true"
           />
         </Link>
@@ -42,26 +57,25 @@ export function ProfileSections() {
       <section className="mt-8" aria-labelledby="account-heading">
         <h2
           id="account-heading"
-          className="mb-2 px-0.5 text-sm font-bold uppercase tracking-tight text-[#839081]"
+          className="mb-2 px-0.5 text-sm font-bold uppercase tracking-tight text-[var(--muted)]"
         >
           Your account
         </h2>
-        <div className="overflow-hidden rounded-xl border border-[#e5e9dc] bg-[var(--surface)]/80">
-          <Link
-            href="/profile/business-details"
-          >
+        <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+          <Link href="/profile/business-details">
             <SettingRow
               icon={LuBuilding2}
               title="Business details"
               subtitle="Name, contact and business category"
             />
           </Link>
-          <div className="border-t border-[#edf0e7]" />
+          <div className="border-t border-[var(--line)]" />
           <SettingRow
             icon={LuMoon}
             title="Change theme"
             subtitle="Make BalanceMe comfortable for you"
-            value="Light"
+            value={theme === "dark" ? "Dark" : "Light"}
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           />
         </div>
       </section>
@@ -69,23 +83,23 @@ export function ProfileSections() {
       <section className="mt-8" aria-labelledby="help-heading">
         <h2
           id="help-heading"
-          className="mb-2 px-0.5 text-sm font-bold uppercase tracking-tight text-[#839081]"
+          className="mb-2 px-0.5 text-sm font-bold uppercase tracking-tight text-[var(--muted)]"
         >
           Help &amp; information
         </h2>
-        <div className="overflow-hidden rounded-2xl border border-[#e5e9dc] bg-[var(--surface)]/80">
+        <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
           <SettingRow
             icon={LuCircleHelp}
             title="About BalanceMe"
             subtitle="A clearer picture of your everyday business"
           />
-          <div className="border-t border-[#edf0e7]" />
+          <div className="border-t border-[var(--line)]" />
           <SettingRow
             icon={LuMessageCircle}
             title="Help & support"
             subtitle="Find answers and get a hand when you need it"
           />
-          <div className="border-t border-[#edf0e7]" />
+          <div className="border-t border-[var(--line)]" />
           <SettingRow
             icon={LuShieldCheck}
             title="Privacy & data"
@@ -103,34 +117,37 @@ function SettingRow({
   subtitle,
   value,
   message = false,
+  onClick,
 }: {
   icon: typeof LuBuilding2;
   title: string;
   subtitle: string;
   value?: string;
   message?: boolean;
+  onClick?: () => void;
 }) {
   return (
     <button
       type="button"
-      className="flex min-h-16 w-full items-center gap-2.5 px-3 py-2 text-left active:bg-[#e8eddd]/60"
+      onClick={onClick}
+      className="flex min-h-16 w-full items-center gap-2.5 px-3 py-2 text-left transition-colors active:bg-[var(--subtle-surface)]"
     >
       <span
-        className={`grid size-7 shrink-0 place-items-center rounded-[11px] ${message ? "bg-[#f7ebe5] text-[#855145]" : "bg-[#eef3e5] text-[#496a48]"}`}
+        className={`grid size-7 shrink-0 place-items-center rounded-[11px] ${message ? "bg-[var(--red)] text-[var(--ink)]" : "bg-[var(--subtle-surface)] text-[var(--forest)]"}`}
       >
         <Icon className="size-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-bold leading-tight text-[#294735]">
+        <span className="block text-[14px] font-bold leading-tight text-[var(--ink)]">
           {title}
         </span>
-        <span className="mt-1 block truncate text-[10px] font-medium leading-tight text-[#879185]">
+        <span className="mt-1 block truncate text-[10px] font-medium leading-tight text-[var(--muted)]">
           {subtitle}
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-1.5 text-[#96a091]">
+      <span className="flex shrink-0 items-center gap-1.5 text-[var(--muted)]">
         {value && (
-          <span className="text-[10px] font-semibold text-[#7a8776]">
+          <span className="text-[10px] font-semibold text-[var(--muted)]">
             {value}
           </span>
         )}
