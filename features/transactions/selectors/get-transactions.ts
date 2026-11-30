@@ -31,7 +31,7 @@ export function getTransactionActivity(businessId: string) {
         status: owedStatus === false ? "Settled" : "Partially paid",
         statusColor: owedStatus === false
           ? "bg-[var(--forest)]/10 text-[var(--forest)]"
-          : "bg-[#f8ead5] text-[#855126]",
+          : "bg-[#f7e4d3] text-[#81502f] dark:bg-[var(--forest)]/10 dark:text-[#ec8c77] dark:border dark:border-[var(--red)]",
       };
     }
 
@@ -44,7 +44,7 @@ export function getTransactionActivity(businessId: string) {
       status: owedStatus === false ? "Settled" : "Partially paid",
       statusColor: owedStatus === false
         ? "bg-[var(--forest)]/10 text-[var(--forest)]"
-        : "bg-[#f8ead5] text-[#855126]",
+        : "bg-[#f7e4d3] text-[#81502f] dark:bg-[var(--forest)]/10 dark:text-[#ec8c77] dark:border dark:border-[var(--red)]",
     };
   });
 

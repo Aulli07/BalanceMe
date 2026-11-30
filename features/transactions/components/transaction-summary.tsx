@@ -57,7 +57,7 @@ export function TransactionSummary({
             {formatNaira(productPrice)}
           </p>
         </article>
-        <article className="rounded-xl border border-[#f1dfbd] bg-white px-4 py-3">
+        <article className="rounded-xl border border-[#f1dfbd] dark:border-[var(--line)] bg-white dark:bg-[var(--subtle-surface)] px-4 py-3">
           <p className="text-xs font-semibold text-[var(--forest)] leading-tight">
             Collected
           </p>

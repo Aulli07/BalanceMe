@@ -49,7 +49,7 @@ export function RepaymentAllocations({
                   Purchase price: {formatNaira(sale?.sale.productPrice ?? 0)}
                 </p>
                 <p
-                  className={`mt-1 text-[11px] font-bold ${owedAmount === 0 ? "text-[var(--forest)]" : "text-[#b45309]"}`}
+                  className={`mt-1 text-[11px] font-bold ${owedAmount === 0 ? "text-[var(--forest)]" : "text-[#ec8c77]"}`}
                 >
                   {owedAmount === 0
                     ? "Settled"
