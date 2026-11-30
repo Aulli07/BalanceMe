@@ -10,11 +10,11 @@ export function AmountLabel({
   const isRed = tone === "red";
 
   return (
-    <div className={`rounded-xl px-3 py-2 ${isRed ? "bg-[#f7e4d3]" : "bg-white/10"}`}>
-      <p className={`text-[10px] font-bold uppercase tracking-wide ${isRed ? "text-[#81502f]" : "text-[#d9e8c5]"}`}>
+    <div className={`rounded-xl px-3 py-2 ${isRed ? "bg-[var(--bg-red)]" : "bg-[var(--lime)]/10"} border ${isRed ? "border-[var(--bg-red)]" : "border-[var(--lime)]"}`}>
+      <p className={`text-[10px] font-bold uppercase tracking-wide ${isRed ? "text-[var(--red)]" : "text-[var(--lime)]"}`}>
         {label}
       </p>
-      <p className={`mt-0.5 text-sm font-extrabold ${isRed ? "text-[#81502f]" : "text-[var(--surface)]"}`}>
+      <p className={`mt-0.5 text-sm font-extrabold ${isRed ? "text-[var(--red)]" : "text-[var(--surface)]"}`}>
         ₦{value.toLocaleString("en-NG")}
       </p>
     </div>

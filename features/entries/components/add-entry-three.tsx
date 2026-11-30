@@ -17,7 +17,7 @@ export function AddEntryThree({
     <main className="flex min-h-[calc(100vh-3rem)] flex-col px-5 pb-6 text-[var(--ink)]">
       <section className="flex flex-1 items-center justify-center text-center">
         <div className="flex max-w-sm flex-col items-center">
-          <div className="grid size-20 place-items-center rounded-full bg-[#d9e8c5] text-[var(--forest)] shadow-sm">
+          <div className="grid size-20 place-items-center rounded-full bg-[#d9e8c5] text-[var(--forest)] dark:text-[var(--lime)] shadow-sm">
             <LuCheck className="size-10" strokeWidth={2.5} aria-hidden="true" />
           </div>
           <h1 className="mt-6 text-3xl font-extrabold tracking-tight">
@@ -34,7 +34,7 @@ export function AddEntryThree({
         <button
           type="button"
           onClick={() => setStep(1)}
-          className="rounded-2xl border border-[#b9cda0] bg-[#e5efd9] px-4 py-3 text-sm font-extrabold text-[var(--forest)] transition-colors active:bg-[#d9e8c5]"
+          className="rounded-2xl border border-[#b9cda0] bg-[#e5efd9] px-4 py-3 text-sm font-extrabold text-[var(--forest)] dark: text-[var(--lime)] transition-colors active:bg-[#d9e8c5]"
         >
           Add a new Entry
         </button>

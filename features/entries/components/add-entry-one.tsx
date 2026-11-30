@@ -36,7 +36,7 @@ export function AddEntryOne({ form }: { form: FormType }) {
   });
 
   return (
-    <main className="relative flex min-h-[calc(100vh-5rem)] flex-col px-5 pb-7 pt-5">
+    <main className="relative flex min-h-[calc(100vh-5rem)] flex-col px-5 pb-10 pt-5">
       <EntryCustomer setCustomer={setCustomer} customer={customer} />
       {entryType === 2 && <DebtRepaymentEntry form={form} />}
       {entryType === 1 && <RepaymentEntry form={form} />}

@@ -38,12 +38,12 @@ export function RepaymentEntry({ form }: { form: FormType }) {
 
   return (
     <section className="mt-6">
-      <div className="overflow-hidden rounded-[1.25rem] border border-[#e5e9df] bg-[var(--surface)] shadow-sm shadow-[var(--forest)]/5">
-        <div className="border-b border-[#e9ede5] bg-[#f3f7ed] px-4 py-3">
+      <div className="overflow-hidden rounded-[1.25rem] border border-[var(--line)] bg-[var(--surface)] shadow-sm shadow-[var(--forest)]/5">
+        <div className="border-b border-[var(--line)] bg-[var(--subtle-surface)] px-4 py-3">
           <p className="text-sm font-extrabold text-[var(--forest)]">
             Debt repayment
           </p>
-          <p className="mt-0.5 text-xs font-medium text-[#607568]">
+          <p className="mt-0.5 text-xs font-medium text-[var(--muted)]">
             Record money received toward an existing purchase.
           </p>
         </div>
@@ -52,7 +52,7 @@ export function RepaymentEntry({ form }: { form: FormType }) {
             className="flex items-center justify-between gap-4"
             htmlFor="entry-amount-received"
           >
-            <span className="text-base font-bold text-[#53705f]">
+            <span className="text-base font-bold text-[var(--ink)]">
               Amount received
             </span>
             <input
@@ -80,7 +80,7 @@ export function RepaymentEntry({ form }: { form: FormType }) {
           type="button"
           onClick={() => setOpen(true)}
           disabled={!customer}
-          className="flex w-full items-center justify-between gap-4 rounded-xl border border-[#e4e9df] bg-[var(--surface)] px-5 py-4 text-left shadow-sm shadow-[var(--forest)]/5 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-between gap-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-5 py-4 text-left shadow-sm shadow-[var(--forest)]/5 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {currentSelectedPurchases.length > 0 ? (
             <span className="font-bold text-[var(--ink)]">
@@ -88,12 +88,12 @@ export function RepaymentEntry({ form }: { form: FormType }) {
               {currentSelectedPurchases.length === 1 ? "" : "s"} selected
             </span>
           ) : (
-            <span className="font-bold text-[#758477]">
+            <span className="font-bold text-[var(--ink)]">
               {customer ? "Select a purchase" : "Select a customer first"}
             </span>
           )}
           <LuChevronDown
-            className="size-5 shrink-0 text-[#758477]"
+            className="size-5 shrink-0 text-[var(--muted)]"
             aria-hidden="true"
           />
         </button>
@@ -101,7 +101,7 @@ export function RepaymentEntry({ form }: { form: FormType }) {
 
       <p
         id="entry-amount-heading"
-        className="mt-3 rounded-xl bg-[#f7e4d3] px-4 py-2 text-center text-[14px] font-bold text-[#81502f]"
+        className="mt-3 rounded-xl bg-[var(--bg-red)] px-4 py-2 text-center text-[14px] font-bold text-[var(--red)]"
       >
         {customer?.name ?? "This customer"} will still owe {"\u20A6"}
         {amountOwed.toLocaleString("en-NG")} after this.
@@ -110,20 +110,20 @@ export function RepaymentEntry({ form }: { form: FormType }) {
       {open &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-end bg-black/30"
+            className="fixed inset-0 z-50 flex items-end bg-black/30 dark:bg-black/70"
             onClick={() => setOpen(false)}
           >
             <div
               className="w-full rounded-t-[2rem] bg-[var(--surface)] px-5 pb-8 pt-4 text-[var(--ink)] shadow-2xl"
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="mx-auto mb-5 h-1.5 w-14 rounded-full bg-[#dce4d5]" />
+              <div className="mx-auto mb-5 h-1.5 w-14 rounded-full bg-[var(--line)]" />
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-extrabold">Select purchases</h2>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-full bg-[#eef3e8] px-3 py-1 text-sm font-bold text-[var(--forest)]"
+                  className="rounded-full bg-[var(--subtle-surface)] px-3 py-1 text-sm font-bold text-[var(--forest)]"
                 >
                   Close
                 </button>
@@ -154,7 +154,7 @@ export function RepaymentEntry({ form }: { form: FormType }) {
                     />
                   ))
                 ) : (
-                  <p className="rounded-2xl bg-[#f4f7f0] px-4 py-5 text-center text-sm text-[var(--muted)]">
+                  <p className="rounded-2xl bg-[var(--subtle-surface)] px-4 py-5 text-center text-sm text-[var(--muted)]">
                     No outstanding purchases for this customer.
                   </p>
                 )}
@@ -188,10 +188,10 @@ function PurchaseSelection({
       type="button"
       aria-pressed={selected}
       onClick={onToggle}
-      className={`flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left transition-colors ${
+      className={`flex w-full items-start justify-between gap-3 rounded-2xl border border-2 p-4 text-left transition-colors ${
         selected
-          ? "border-[var(--forest)] bg-[#e8eddd]"
-          : "border-[#e1e7dc] bg-[#fffef9] active:bg-[#e8eddd]"
+          ? "border-[var(--forest)] bg-[var(--subtle-surface)]"
+          : "border-[var(--line)] bg-[var(--surface)] active:bg-[var(--subtle-surface)]"
       }`}
     >
       <PurchasePreview purchase={purchase} isShowInfo={true} />
@@ -222,13 +222,13 @@ function PurchasePreview({
         {purchase.sale.description}
       </span>
       {isShowInfo && (
-        <span className="block text-sm font-semibold text-[#607568]">
+        <span className="block text-sm font-semibold text-[var(--muted)]">
           Price {"\u20A6"}
           {price.toLocaleString("en-NG")} · Paid {"\u20A6"}
           {paid.toLocaleString("en-NG")}
         </span>
       )}
-      <span className="shrink-0 w-fit rounded-full bg-[#f7e4d3] px-2.5 py-1 text-xs font-extrabold text-[#81502f]">
+      <span className="shrink-0 w-fit rounded-full bg-[var(--red)] px-2.5 py-1 text-xs font-extrabold text-[var(--ink)]">
         Owes {"\u20A6"}
         {owed.toLocaleString("en-NG")}
       </span>

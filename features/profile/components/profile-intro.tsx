@@ -10,7 +10,7 @@ export function ProfileIntro() {
 
   return (
     <section
-      className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--paper)] px-3 py-3"
+      className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 py-3 shadow-sm shadow-[var(--forest)]/5"
       aria-label="Business profile"
     >
       {user.avatarUrl ? (
@@ -19,10 +19,10 @@ export function ProfileIntro() {
           alt={user.fullName}
           width={72}
           height={72}
-          className="relative z-10 size-18 shrink-0 rounded-full border-[3px] border-[#f7f8f0] object-cover shadow-sm"
+          className="relative z-10 size-18 shrink-0 rounded-full border-[3px] border-[var(--surface)] object-cover shadow-sm"
         />
       ) : (
-        <div className="relative z-10 grid size-18 shrink-0 place-items-center rounded-full border-[3px] border-[#f7f8f0] bg-[#e2ecd7] text-2xl font-extrabold tracking-tight text-[var(--forest)] shadow-sm">
+        <div className="relative z-10 grid size-18 shrink-0 place-items-center rounded-full border-[3px] border-[var(--surface)] bg-[var(--lime)] text-2xl font-extrabold tracking-tight text-[var(--forest)] shadow-sm">
           {getInitialsOfName(user.fullName)}
         </div>
       )}
@@ -31,10 +31,10 @@ export function ProfileIntro() {
           <LuBadgeCheck className="size-3 text-[#7b9a4b]" aria-hidden="true" />
           Your business profile
         </p> */}
-        <p className="truncate text-2xl font-extrabold leading-tight tracking-tight text-[#244431]">
+        <p className="truncate text-2xl font-extrabold leading-tight tracking-tight text-[var(--ink)]">
           {user.fullName}
         </p>
-        <p className="mt-1 truncate text-[15px] font-semibold text-[#5d705e]">
+        <p className="mt-1 truncate text-[15px] font-semibold text-[var(--muted)]">
           {business?.name ?? "Your business"}
         </p>
         {/* <p className="mt-1.5 truncate text-[10px] font-medium text-[#899486]">

@@ -23,12 +23,12 @@ export function DebtEntry({ form }: { form: FormType }) {
 
   return (
     <section className="mt-4" aria-labelledby="entry-amount-heading">
-      <div className="mt-4 overflow-hidden rounded-[1.25rem] border border-[#e5e9df] bg-[var(--surface)] shadow-sm shadow-[var(--forest)]/5">
-        <div className="border-b border-[#e9ede5] bg-[#f3f7ed] px-4 py-3">
+      <div className="mt-4 overflow-hidden rounded-[1.25rem] border border-[#e5e9df] dark:border-[var(--line)] bg-[var(--surface)] shadow-sm shadow-[var(--forest)]/5">
+        <div className="border-b border-[var(--line)] bg-[var(--subtle-surface)] px-4 py-3">
           <p className="text-sm font-extrabold text-[var(--forest)]">
             New purchase
           </p>
-          <p className="mt-0.5 text-xs font-medium text-[#607568]">
+          <p className="mt-0.5 text-xs font-medium text-[var(--muted)]">
             Record what was sold and what was paid today.
           </p>
         </div>
@@ -37,7 +37,7 @@ export function DebtEntry({ form }: { form: FormType }) {
             className="flex items-center justify-between gap-4 border-b border-[#e9ede5] pb-3"
             htmlFor="entry-product-price"
           >
-            <span className="text-base font-bold text-[#53705f]">
+            <span className="text-base font-bold text-[var(--ink)]">
               Product price
             </span>
             <input
@@ -57,7 +57,7 @@ export function DebtEntry({ form }: { form: FormType }) {
             className="flex items-center justify-between gap-4 pt-3"
             htmlFor="entry-amount-paid"
           >
-            <span className="text-base font-bold text-[#53705f]">
+            <span className="text-base font-bold text-var(--ink)]">
               Amount paid
             </span>
             <input

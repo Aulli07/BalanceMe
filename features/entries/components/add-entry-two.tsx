@@ -123,7 +123,7 @@ function EntryConfirmedDetails({form} : {form: FormType}) {
           </div>
         </div>
         <div className="shrink-0 pt-1 text-right">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#d9e8c5]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--lime)]">
             {isRepayment
               ? "Amount repaid"
               : "Amount owed"}
