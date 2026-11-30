@@ -34,8 +34,8 @@ export function TotalOwed({ businessId }: { businessId: string }) {
           <p
             className={
               totalOverdueAmount > 0
-                ? "mt-2 relative flex items-center justify-end gap-1.5 text-sm font-bold text-[#ffd4b5]"
-                : "mt-2 text-sm font-semibold text-[#dce8d5]"
+                ? "mt-2 relative flex items-center justify-end gap-1.5 text-sm font-bold text-[var(--red)]"
+                : "mt-2 text-sm font-semibold text-[var(--surface)]"
             }
           >
             {totalOverdueAmount > 0 && (

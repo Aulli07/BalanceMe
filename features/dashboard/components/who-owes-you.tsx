@@ -23,7 +23,7 @@ export function WhoOwesYou({ businessId }: { businessId: string }) {
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2
           id="who-owes-you-heading"
-          className="text-lg font-extrabold text-[var(--forest)] tracking-tight"
+          className="text-lg font-extrabold text-[var(--ink)] tracking-tight"
         >
           Who owes you
         </h2>
@@ -82,7 +82,9 @@ export function WhoOwesYou({ businessId }: { businessId: string }) {
                         {getOwingAgeLabel(summary.oldestOutstandingAt)}
                       </p>
                       {summary.hasOverdueDebt && (
-                        <span className="rounded-full bg-[#f8ead5] px-2 py-0.5 text-[11px] font-bold text-[#855126]">
+                        // <span className="rounded-full bg-[#f8ead5] px-2 py-0.5 text-[11px] font-bold text-[#855126]">
+                        <span className="rounded-full bg-[var(--forest)]/10 text-[#ec8c77] px-2 py-0.5 text-[11px] font-bold">
+                          {/* bg-[var(--forest)]/10 text-[#ec8c77] */}
                           Overdue
                         </span>
                       )}
