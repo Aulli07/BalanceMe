@@ -14,21 +14,21 @@ export default function PremiumPage() {
           <Link
             href="/profile"
             aria-label="Back to profile"
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--forest)] transition-transform active:scale-95"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--forest)] transition-transform active:scale-95 hover:bg-[var(--forest-dark)]"
           >
-            <LuArrowLeft className="size-5 text-white" aria-hidden="true" />
+            <LuArrowLeft className="size-5 text-[var(--paper)]" aria-hidden="true" />
           </Link>
           <span className="text-lg font-extrabold text-[var(--forest)]">
             Go Premium
           </span>
         </div>
       </header>
-
+    
       <div className="mx-auto flex h-[calc(100dvh-4rem)] max-w-xl flex-col px-5 bg-[var(--forest)] mt-9">
         <section className="pb-4" aria-labelledby="premium-heading">
           <h1
             id="premium-heading"
-            className="max-w-md text-[2.25rem] font-extrabold leading-[1.05] text-white"
+            className="max-w-md text-[2.25rem] font-extrabold leading-[1.05] text-[var(--paper)]"
           >
             Know where every naira is.
           </h1>
@@ -83,7 +83,7 @@ export default function PremiumPage() {
 
 function Benefit({ text }: { text: string }) {
   return (
-    <li className="flex items-start gap-3 text-base leading-5 text-white">
+    <li className="flex items-start gap-3 text-base leading-5 text-[var(--paper)]">
       <LuCircleCheck
         className="mt-0.5 size-6 shrink-0 text-[var(--lime)]"
         aria-hidden="true"
