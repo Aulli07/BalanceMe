@@ -40,7 +40,7 @@ export default function BusinessDetailsPage() {
         <Link
           href="/profile"
           aria-label="Back to profile"
-          className="grid size-10 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--forest)] transition-colors hover:bg-[#eef3e5]"
+          className="grid size-10 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--forest)] transition-colors hover:bg-[var(--forest)]/10 active:scale-95"
         >
           <LuArrowLeft className="size-5" aria-hidden="true" />
         </Link>
@@ -56,7 +56,7 @@ export default function BusinessDetailsPage() {
             aria-labelledby="personal-details-heading"
           >
             <div className="mb-5 flex items-center gap-2.5">
-              <span className="grid size-8.5 place-items-center rounded-lg bg-[#e8efdf] text-[var(--forest)] border border-[var(--forest)]">
+              <span className="grid size-8.5 place-items-center rounded-lg bg-[var(--lime)] text-[var(--forest)] border border-[var(--forest)]">
                 <LuUserRound className="size-5" aria-hidden="true" />
               </span>
               <h2
@@ -96,7 +96,7 @@ export default function BusinessDetailsPage() {
             aria-labelledby="business-details-heading"
           >
             <div className="mb-5 flex items-center gap-2.5">
-              <span className="grid size-8.5 place-items-center rounded-lg bg-[#e8efdf] text-[var(--forest)] border border-[var(--forest)]">
+              <span className="grid size-8.5 place-items-center rounded-lg bg-[var(--lime)] text-[var(--forest)] border border-[var(--forest)]">
                 <LuBuilding2 className="size-5" aria-hidden="true" />
               </span>
               <h2
@@ -140,7 +140,7 @@ export default function BusinessDetailsPage() {
             <button
               type="button"
               disabled={!hasChanges}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest)] px-4 text-sm font-bold text-white transition-colors hover:bg-[var(--forest-dark)] disabled:cursor-not-allowed disabled:bg-[#dfe5da] disabled:text-[#849080]"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest)] px-4 text-sm font-bold text-[var(--paper)] transition-colors hover:bg-[var(--forest-dark)] disabled:cursor-not-allowed disabled:bg-[var(--line)] disabled:text-[var(--muted)]"
             >
               <LuSave className="size-4" aria-hidden="true" />
               Save changes
