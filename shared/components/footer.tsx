@@ -37,10 +37,10 @@ export function Footer() {
                 type="button"
                 onClick={() => setAddEntryOpen(true)}
                 aria-label={link.title}
-                className="-mt-2 grid size-12 place-items-center justify-self-center rounded-2xl border-4 border-[#f6f6ee] bg-[#123d2b] text-[#cbf36a] shadow-lg shadow-[#1d4627]/20 transition-transform active:scale-95"
+                className="-mt-2 grid size-10 place-items-center justify-self-center rounded-xl border-3 border-[var(--forest)] bg=[var(--surface)] text-[var(--forest)] shadow-lg shadow-[#1d4627]/20 transition-transform active:scale-95"
               >
                 {link.lightIcon && (
-                  <link.lightIcon className="h-8 w-8 font-bold" />
+                  <link.lightIcon className="h-7 w-7 font-bold" />
                 )}
               </button>
             );
@@ -55,7 +55,7 @@ export function Footer() {
               className={[
                 "relative flex flex-col items-center justify-center gap-1 rounded-none bg-transparent py-1 text-[#879287] transition-colors",
                 active &&
-                  "text-[#123d2b] before:absolute before:-top-1 before:h-0.5 before:w-7 before:rounded-full before:bg-[#5e8542] before:content-['']",
+                  "text-[var(--forest)] before:absolute before:-top-1 before:h-0.5 before:w-7 before:rounded-full before:bg-[var(--forest)] before:content-['']",
               ].join(" ")}
             >
               <span className="sr-only">{link.title}</span>

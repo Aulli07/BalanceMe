@@ -59,7 +59,7 @@ export function getCustomerFormattedRecentTransactions(
         type: transaction.type,
         title: transaction.type === "sale" ? "Sale" : "Sale and repayment",
         description: transaction.sale.description,
-        amount: transaction.type === "sale" ? transaction.sale.productPrice : transaction.amountReceived,
+        amount: transaction.type === "sale" ? transaction.sale.amountPaid : transaction.amountReceived,
         createdAt: transaction.createdAt,
         paymentStatus: owedAmount === 0 ? "Settled" : "Partially paid",
       };
