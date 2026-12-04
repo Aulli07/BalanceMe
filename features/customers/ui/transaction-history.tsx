@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LuPlus, LuReceiptText, LuWallet } from "react-icons/lu";
 import type { CustomerTransactionItem } from "../types/customer-detail";
 import { getDateString } from "@/features/transactions/utils/get-date-string";
+import { formatNaira } from "@/shared/utils/format-naira";
 import { sortCustomerTransactions } from "../selectors/sort-customer-transactions";
 import { TransactionItemDetail } from "./transaction-item-detail";
 
@@ -66,7 +67,7 @@ function TransactionItem({
         className="flex min-h-[72px] items-center gap-3 py-3"
       >
         <span
-          className={`grid size-10 shrink-0 place-items-center rounded-full ${isRepayment ? "bg-[#e9f3df] text-[var(--forest)]" : "bg-[var(--forest)]/10 text-[var(--forest)]"}`}
+          className={`grid size-10 shrink-0 place-items-center rounded-full ${isRepayment ? "bg-[#e9f3df] text-[var(--forest)] dark:bg-[var(--subtle-surface)]" : "bg-[var(--forest)]/10 text-[var(--forest)]"}`}
         >
           {isRepayment ? (
             <LuWallet className="size-[18px]" />
@@ -79,6 +80,14 @@ function TransactionItem({
           <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
             {getDateString(transaction.createdAt)}
           </p>
+        </div>
+        <div className="flex shrink-0 flex-col items-end justify-center text-right">
+          <p className="text-sm font-bold text-[var(--forest)]">
+            {formatNaira(transaction.amount)}
+          </p>
+          {/* <p className="text-[10px] text-[var(--muted)]">
+            {transaction.paymentStatus}
+          </p> */}
         </div>
       </Link>
       <TransactionItemDetail transactionId={transaction.id} />
