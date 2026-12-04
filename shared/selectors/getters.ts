@@ -1,4 +1,4 @@
-import { mockBusinesses, mockNotifications, mockReceipts, mockUsers } from "../data/domain-mock-data"
+import { mockBusinesses, mockNotifications, mockReceipts, mockUsers } from "../data/domain-mock-data";
 
 
 export function getNotifications(businessId: string) {

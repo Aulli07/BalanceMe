@@ -5,12 +5,18 @@ import { useState } from "react";
 import { LuArrowLeft, LuBuilding2, LuSave, LuUserRound } from "react-icons/lu";
 
 import { ACTIVE_BUSINESS_ID } from "@/shared/data/domain-mock-data";
-import { getBusiness, getUser } from "@/shared/selectors/getters";
+import {
+  getBusiness,
+  getUser,
+} from "@/shared/selectors/getters";
+import { saveChanges } from "@/features/profile/services/update-details";
+import { BusinessDetails } from "@/features/profile/types/business-details";
+
 
 export default function BusinessDetailsPage() {
   const business = getBusiness(ACTIVE_BUSINESS_ID);
   const user = getUser(ACTIVE_BUSINESS_ID);
-  const [details, setDetails] = useState({
+  const [details, setDetails] = useState<BusinessDetails>({
     fullName: user?.fullName ?? "",
     email: user?.email ?? "",
     userPhone: user?.phone ?? "",
@@ -20,10 +26,12 @@ export default function BusinessDetailsPage() {
     address: business?.address ?? "",
   });
   const [hasChanges, setHasChanges] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
 
   function updateField(field: keyof typeof details, value: string) {
     setDetails((current) => ({ ...current, [field]: value }));
     setHasChanges(true);
+    setSaveMessage("");
   }
 
   if (!business || !user) {
@@ -33,6 +41,8 @@ export default function BusinessDetailsPage() {
       </main>
     );
   }
+
+  
 
   return (
     <main className="min-h-screen bg-[var(--paper)] px-5 pb-32 text-[var(--ink)]">
@@ -50,7 +60,12 @@ export default function BusinessDetailsPage() {
       </header>
 
       <div className="mx-auto max-w-xl">
-        <form onSubmit={(event) => event.preventDefault()}>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            saveChanges(details, ACTIVE_BUSINESS_ID, setHasChanges, setSaveMessage);
+          }}
+        >
           <section
             className="border-t border-[var(--forest)]/30 py-6"
             aria-labelledby="personal-details-heading"
@@ -138,13 +153,16 @@ export default function BusinessDetailsPage() {
 
           <div className="border-t border-[var(--line)] pt-5">
             <button
-              type="button"
+              type="submit"
               disabled={!hasChanges}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest)] px-4 text-sm font-bold text-[var(--paper)] transition-colors hover:bg-[var(--forest-dark)] disabled:cursor-not-allowed disabled:bg-[var(--line)] disabled:text-[var(--muted)]"
             >
               <LuSave className="size-4" aria-hidden="true" />
               Save changes
             </button>
+            <p aria-live="polite" className="mt-2 text-center text-sm text-[var(--muted)]">
+              {saveMessage}
+            </p>
           </div>
         </form>
       </div>
