@@ -12,7 +12,14 @@ export function Footer() {
   const [addEntryOpen, setAddEntryOpen] = useState(false);
 
   const current = normalizePath(pathname);
-  if (current === "/profile/premium") return null;
+  if (
+    current === "/" ||
+    current === "/sign-in" ||
+    current === "/sign-up" ||
+    current === "/profile/premium"
+  ) {
+    return null;
+  }
 
   const isActive = (to: string) => {
     const target = normalizePath(to);
