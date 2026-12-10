@@ -14,6 +14,7 @@
   --line: #e5e9dc;
   --subtle-surface: #f3f7ed;
   --red: #ffd4b5;
+  --cancel-red: #ce3513;
   --background: var(--paper);
   --foreground: var(--ink);
 }
@@ -21,8 +22,10 @@
 
 
 html.dark {
-  --forest: #85dc75;
-  --forest-dark: #73b66c;
+  /* --forest: #85dc75; */
+  /* --forest: #1ba169; */
+  --forest: #21c580;
+  --forest-dark: #0b8a55;
   --forest-soft: #b4cfaa;
   --lime: #0d3324;
   --paper: #101712;
