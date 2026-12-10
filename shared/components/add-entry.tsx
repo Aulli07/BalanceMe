@@ -60,9 +60,9 @@ export function AddEntry({ open, setOpen }: { open: boolean; setOpen: (open: boo
                 type="button"
                 aria-label="Close mode selector"
                 onClick={() => setOpen(false)}
-                className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f0f3eb] text-[#56705d] bg-[var(--bg-red)] text-[var(--red)]"
+                className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f0f3eb] text-[#56705d] bg-[var(--bg-red)] text-[var(--cancel-red)]"
               >
-                <LuX className="size-5 font-extrabold" aria-hidden="true" />
+                <LuX className="size-6 font-extrabold" aria-hidden="true" />
               </button>
             </div>
 
