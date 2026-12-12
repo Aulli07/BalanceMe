@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { LuArrowRight } from "react-icons/lu";
 
@@ -13,10 +15,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 
 export function SignInScreen() {
-  const { register } = useForm<SignInFields>({
+  const { handleSubmit, register } = useForm<SignInFields>({
     resolver: zodResolver(signInSchema)
   })
 
+  const onSubmit: SubmitHandler<SignInFields> = (data) => {
+    console.log(data)
+  }
+    
   return (
     <main className="flex min-h-[calc(100svh-5rem)] flex-1 flex-col bg-[var(--paper)]">
       <AuthHeader />
@@ -30,9 +36,10 @@ export function SignInScreen() {
           </p>
         </div>
 
-        <section
+        <form
           aria-label="Sign in"
           className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_20px_40px_-30px_rgba(18,61,43,0.35)] sm:p-8"
+          onSubmit={handleSubmit(onSubmit)}
         >
           <div className="space-y-6">
             <AuthField
@@ -59,13 +66,13 @@ export function SignInScreen() {
             </button>
           </div>
           <button
-            type="button"
+            type="submit"
             className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest-dark)]  px-5 py-3 text-base font-bold text-white"
           >
             Sign in
             <LuArrowRight aria-hidden="true" className="size-5 text-[var(--lime)]" />
           </button>
-        </section>
+        </form>
 
         <p className="mt-8 text-center text-sm text-[var(--muted)]">
           Don&apos;t have an account?{" "}

@@ -1,3 +1,5 @@
+"use client";
+
 import { LuArrowRight } from "react-icons/lu";
 import { SignUpFields, signUpSchema } from "../types/auth-fields";
 import { AuthField } from "../ui/auth-field";
@@ -10,10 +12,14 @@ import Link from "next/link";
 
 
 export function SignUpScreen() {
-  const { register } = useForm<SignUpFields>({
+  const { handleSubmit, register } = useForm<SignUpFields>({
     resolver: zodResolver(signUpSchema)
   })
 
+  const onSubmit: SubmitHandler<SignUpFields> = (data) => {
+    console.log(data)
+  }
+  
   return (
     <main className="flex min-h-[calc(100svh-5rem)] flex-1 flex-col bg-[var(--paper)]">
       <AuthHeader />
@@ -27,9 +33,10 @@ export function SignUpScreen() {
           </p>
         </div>
 
-        <section
+        <form
           aria-label="Create your account"
           className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_20px_40px_-30px_rgba(18,61,43,0.35)] sm:p-8"
+          onSubmit={handleSubmit(onSubmit)}
         >
           <div className="space-y-5">
             <AuthField label="First Name" placeholder="Adeola Martins" register={register} name="firstName"/>
@@ -57,13 +64,13 @@ export function SignUpScreen() {
             />
           </div>
           <button
-            type="button"
+            type="submit"
             className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest-dark)] px-5 py-3 text-base font-bold text-[var(--ink)]"
           >
             Create account
             <LuArrowRight aria-hidden="true" className="size-5 text-[var(--lime)]" />
           </button>
-        </section>
+        </form>
 
         <p className="mt-8 text-center text-sm text-[var(--muted)]">
           Already have an account?{" "}
