@@ -10,16 +10,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import Link from "next/link";
 
-
 export function SignUpScreen() {
-  const { handleSubmit, register } = useForm<SignUpFields>({
-    resolver: zodResolver(signUpSchema)
-  })
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+  } = useForm<SignUpFields>({
+    resolver: zodResolver(signUpSchema),
+  });
 
   const onSubmit: SubmitHandler<SignUpFields> = (data) => {
-    console.log(data)
-  }
-  
+    console.log(data);
+  };
+
   return (
     <main className="flex min-h-[calc(100svh-5rem)] flex-1 flex-col bg-[var(--paper)]">
       <AuthHeader />
@@ -39,21 +42,63 @@ export function SignUpScreen() {
           onSubmit={handleSubmit(onSubmit)}
         >
           <div className="space-y-5">
-            <AuthField label="First Name" placeholder="Adeola Martins" register={register} name="firstName"/>
-            <AuthField label="Last Name" placeholder="Adeola Martins" register={register} name="lastName"/>
-            <AuthField label="Business name" placeholder="Adeola Farm Supplies" register={register} name="businessName"/>
+            <AuthField
+              label="First Name"
+              placeholder="Adeola Martins"
+              register={register}
+              name="firstName"
+            />
+            {errors.firstName && (
+              <p role="alert" className="text-sm font-medium text-[#a43826]">
+                {errors.firstName.message}
+              </p>
+            )}
+
+            <AuthField
+              label="Last Name"
+              placeholder="Adeola Martins"
+              register={register}
+              name="lastName"
+            />
+            {errors.lastName && (
+              <p role="alert" className="text-sm font-medium text-[#a43826]">
+                {errors.lastName.message}
+              </p>
+            )}
+
+            <AuthField
+              label="Business name"
+              placeholder="Adeola Farm Supplies"
+              register={register}
+              name="businessName"
+            />
+            {errors.businessName && (
+              <p role="alert" className="text-sm font-medium text-[#a43826]">
+                {errors.businessName.message}
+              </p>
+            )}
             <AuthField
               label="Email"
               placeholder="adeola@farmsupplies.ng"
               register={register}
               name="email"
             />
+            {errors.email && (
+              <p role="alert" className="text-sm font-medium text-[#a43826]">
+                {errors.email.message}
+              </p>
+            )}
             <AuthField
               label="Phone Number"
               placeholder="08012345678"
               register={register}
               name="phoneNo"
             />
+            {errors.phoneNo && (
+              <p role="alert" className="text-sm font-medium text-[#a43826]">
+                {errors.phoneNo.message}
+              </p>
+            )}
             <AuthField
               label="Create password"
               placeholder="Create a password"
@@ -62,13 +107,21 @@ export function SignUpScreen() {
               register={register}
               name="password"
             />
+            {errors.password && (
+              <p role="alert" className="text-sm font-medium text-[#a43826]">
+                {errors.password.message}
+              </p>
+            )}
           </div>
           <button
             type="submit"
             className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest-dark)] px-5 py-3 text-base font-bold text-[var(--ink)]"
           >
             Create account
-            <LuArrowRight aria-hidden="true" className="size-5 text-[var(--lime)]" />
+            <LuArrowRight
+              aria-hidden="true"
+              className="size-5 text-[var(--lime)]"
+            />
           </button>
         </form>
 
