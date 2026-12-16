@@ -15,7 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 
 export function SignInScreen() {
-  const { handleSubmit, register } = useForm<SignInFields>({
+  const { handleSubmit, register, formState: {errors} } = useForm<SignInFields>({
     resolver: zodResolver(signInSchema)
   })
 
@@ -43,11 +43,14 @@ export function SignInScreen() {
         >
           <div className="space-y-6">
             <AuthField
-              label="Email or phone number"
+              label="Business username or phone number"
               placeholder="adeola@farmsupplies.ng"
-              name="phoneNumber"
+              name="identifier"
               register={register}
             />
+            {errors.identifier && (
+              <span>{errors.identifier.message}</span>
+            )}
             <AuthField
               label="Password"
               placeholder="Enter your password"
@@ -56,6 +59,9 @@ export function SignInScreen() {
               register={register}
               password
             />
+            {errors.password && (
+              <span>{errors.password.message}</span>
+            )}
           </div>
           <div className="mt-4 text-right">
             <button
