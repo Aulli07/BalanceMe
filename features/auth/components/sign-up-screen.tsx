@@ -1,26 +1,48 @@
 "use client";
 
 import { LuArrowRight } from "react-icons/lu";
-import { SignUpFields, signUpSchema } from "../types/auth-fields";
+import type { SignUpFields } from "../types/auth-fields";
+import { signUpSchema } from "../types/auth-fields";
 import { AuthField } from "../ui/auth-field";
 import { AuthHeader } from "../ui/auth-header";
+import { AuthErrorDialog } from "../ui/auth-error-dialog";
+import { submitSignUp } from "../services/auth-service";
 
-import { SubmitHandler, useForm } from "react-hook-form";
+import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export function SignUpScreen() {
+  const router = useRouter();
   const {
     handleSubmit,
     register,
-    formState: { errors },
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
   } = useForm<SignUpFields>({
     resolver: zodResolver(signUpSchema),
   });
 
-  const onSubmit: SubmitHandler<SignUpFields> = (data) => {
-    console.log(data);
+  const onSubmit: SubmitHandler<SignUpFields> = async (data) => {
+    try {
+      const { error } = await submitSignUp(data);
+
+      if (error) {
+        setError("root", {
+          message: error.message ?? "Unable to create your account",
+        });
+        return;
+      }
+
+      router.push("/");
+    } catch {
+      setError("root", {
+        message: "Unable to connect. Please try again.",
+      });
+    }
   };
 
   return (
@@ -44,61 +66,54 @@ export function SignUpScreen() {
           <div className="space-y-5">
             <AuthField
               label="First Name"
-              placeholder="Adeola Martins"
+              placeholder="Adeola"
               register={register}
               name="firstName"
+              errors={errors}
             />
-            {errors.firstName && (
-              <p role="alert" className="text-sm font-medium text-[#a43826]">
-                {errors.firstName.message}
-              </p>
-            )}
 
             <AuthField
               label="Last Name"
-              placeholder="Adeola Martins"
+              placeholder="Martins"
               register={register}
               name="lastName"
+              errors={errors}
             />
-            {errors.lastName && (
-              <p role="alert" className="text-sm font-medium text-[#a43826]">
-                {errors.lastName.message}
-              </p>
-            )}
 
             <AuthField
               label="Business name"
               placeholder="Adeola Farm Supplies"
               register={register}
               name="businessName"
+              errors={errors}
             />
-            {errors.businessName && (
-              <p role="alert" className="text-sm font-medium text-[#a43826]">
-                {errors.businessName.message}
-              </p>
-            )}
+
+            <AuthField
+              label="Username (optional)"
+              placeholder="Adeola_123"
+              register={register}
+              name="username"
+              errors={errors}
+            />
+
             <AuthField
               label="Email"
               placeholder="adeola@farmsupplies.ng"
+              type="email"
               register={register}
               name="email"
+              errors={errors}
             />
-            {errors.email && (
-              <p role="alert" className="text-sm font-medium text-[#a43826]">
-                {errors.email.message}
-              </p>
-            )}
+
             <AuthField
               label="Phone Number"
               placeholder="08012345678"
+              type="tel"
               register={register}
               name="phoneNo"
+              errors={errors}
             />
-            {errors.phoneNo && (
-              <p role="alert" className="text-sm font-medium text-[#a43826]">
-                {errors.phoneNo.message}
-              </p>
-            )}
+
             <AuthField
               label="Create password"
               placeholder="Create a password"
@@ -106,24 +121,26 @@ export function SignUpScreen() {
               password
               register={register}
               name="password"
+              errors={errors}
             />
-            {errors.password && (
-              <p role="alert" className="text-sm font-medium text-[#a43826]">
-                {errors.password.message}
-              </p>
-            )}
           </div>
           <button
             type="submit"
+            disabled={isSubmitting}
             className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest-dark)] px-5 py-3 text-base font-bold text-[var(--ink)]"
           >
-            Create account
+            {isSubmitting ? "Creating account..." : "Create account"}
             <LuArrowRight
               aria-hidden="true"
               className="size-5 text-[var(--lime)]"
             />
           </button>
         </form>
+
+        <AuthErrorDialog
+          message={errors.root?.message}
+          onClose={() => clearErrors("root")}
+        />
 
         <p className="mt-8 text-center text-sm text-[var(--muted)]">
           Already have an account?{" "}
