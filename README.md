@@ -16,6 +16,26 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Authentication and database
+
+Authentication uses Better Auth with Prisma and Neon PostgreSQL. Create a local
+`.env.local` from `.env.example`, then set:
+
+- `DATABASE_URL` to Neon’s direct connection string for Prisma migrations.
+- `DATABASE_URL_POOLED` to Neon’s pooled connection string for app queries.
+- `BETTER_AUTH_SECRET` to a secure random value of at least 32 characters.
+- `BETTER_AUTH_URL` to the app’s origin.
+
+Generate the Prisma client and apply the checked-in migrations with:
+
+```bash
+npx prisma generate
+npx prisma migrate dev
+```
+
+The sign-in form accepts email or username. Usernames are optional at signup;
+users without one can sign in with their email.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
