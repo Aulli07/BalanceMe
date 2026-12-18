@@ -1,28 +1,50 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { LuArrowRight } from "react-icons/lu";
 
-import { SignInFields, signInSchema } from "@/features/auth/types/auth-fields";
+import type { SignInFields } from "@/features/auth/types/auth-fields";
+import { signInSchema } from "@/features/auth/types/auth-fields";
 import { AuthHeader } from "../ui/auth-header";
 import { AuthField } from "../ui/auth-field";
+import { AuthErrorDialog } from "../ui/auth-error-dialog";
+import { submitSignIn } from "../services/auth-service";
 
-import { SubmitHandler, useForm } from "react-hook-form";
+import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-
-
-
-
 export function SignInScreen() {
-  const { handleSubmit, register, formState: {errors} } = useForm<SignInFields>({
-    resolver: zodResolver(signInSchema)
-  })
+  const router = useRouter();
+  const {
+    handleSubmit,
+    register,
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
+  } = useForm<SignInFields>({
+    resolver: zodResolver(signInSchema),
+  });
 
-  const onSubmit: SubmitHandler<SignInFields> = (data) => {
-    console.log(data)
-  }
-    
+  const onSubmit: SubmitHandler<SignInFields> = async (data) => {
+    try {
+      const { error } = await submitSignIn(data);
+
+      if (error) {
+        setError("root", {
+          message: error.message ?? "Invalid credentials",
+        });
+        return;
+      }
+
+      router.push("/");
+    } catch {
+      setError("root", {
+        message: "Unable to connect. Please try again.",
+      });
+    }
+  };
+
   return (
     <main className="flex min-h-[calc(100svh-5rem)] flex-1 flex-col bg-[var(--paper)]">
       <AuthHeader />
@@ -43,25 +65,21 @@ export function SignInScreen() {
         >
           <div className="space-y-6">
             <AuthField
-              label="Business username or phone number"
-              placeholder="adeola@farmsupplies.ng"
+              label="Email or Username"
+              placeholder="Adeola_123"
               name="identifier"
               register={register}
+              errors={errors}
             />
-            {errors.identifier && (
-              <span>{errors.identifier.message}</span>
-            )}
             <AuthField
               label="Password"
               placeholder="Enter your password"
               type="password"
               name="password"
               register={register}
+              errors={errors}
               password
             />
-            {errors.password && (
-              <span>{errors.password.message}</span>
-            )}
           </div>
           <div className="mt-4 text-right">
             <button
@@ -73,12 +91,21 @@ export function SignInScreen() {
           </div>
           <button
             type="submit"
+            disabled={isSubmitting}
             className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest-dark)]  px-5 py-3 text-base font-bold text-white"
           >
-            Sign in
-            <LuArrowRight aria-hidden="true" className="size-5 text-[var(--lime)]" />
+            {isSubmitting ? "Signing in..." : "Sign in"}
+            <LuArrowRight
+              aria-hidden="true"
+              className="size-5 text-[var(--lime)]"
+            />
           </button>
         </form>
+
+        <AuthErrorDialog
+          message={errors.root?.message}
+          onClose={() => clearErrors("root")}
+        />
 
         <p className="mt-8 text-center text-sm text-[var(--muted)]">
           Don&apos;t have an account?{" "}
@@ -93,4 +120,3 @@ export function SignInScreen() {
     </main>
   );
 }
-
