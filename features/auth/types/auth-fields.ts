@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-const usernameSchema = z.string().min(3);
-const phoneSchema = z.string().regex(/^\d{11}$/);
+const usernamePattern = /^[a-zA-Z0-9_.]{3,30}$/;
 
 const normalizePhoneNumber = (value: string) => {
   const compact = value.trim().replace(/[\s()-]/g, "");
@@ -11,14 +10,14 @@ const normalizePhoneNumber = (value: string) => {
 export const signInSchema = z.object({
   identifier: z
     .string()
-    .min(1, "Enter your username or phone number")
-    .refine((val) => {
-      return (
-        usernameSchema.safeParse(val).success ||
-        phoneSchema.safeParse(val).success
-      );
-    }, "Enter a correct username or phone number"),
-  password: z.string().min(1, "Enter your password")
+    .trim()
+    .min(1, "Enter your email or username")
+    .refine(
+      (value) =>
+        z.email().safeParse(value).success || usernamePattern.test(value),
+      "Enter a valid email address or username",
+    ),
+  password: z.string().min(1, "Enter your password"),
 });
 
 export const signUpSchema = z.object({
@@ -27,15 +26,24 @@ export const signUpSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name"),
   lastName: z.string().trim().min(1, "Enter your last name"),
   businessName: z.string().trim().min(1, "Enter your business name"),
+  username: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || usernamePattern.test(value),
+      "Use 3–30 letters, numbers, underscores, or periods",
+    )
+    .optional(),
   phoneNo: z
     .string()
-    .refine((value) => {
-      if (value.trim() === "") return true;
-      return /^\d{11}$/.test(normalizePhoneNumber(value));
-    }, "Enter a valid 11-digit Nigerian phone number")
-    .optional()
-    .or(z.literal(""))
-})
+    .trim()
+    .min(1, "Enter your phone number")
+    .refine(
+      (value) => /^\d{11}$/.test(normalizePhoneNumber(value)),
+      "Enter a valid 11-digit Nigerian phone number",
+    )
+    .transform(normalizePhoneNumber),
+});
 
 export type SignInFields = z.infer<typeof signInSchema>;
 export type SignUpFields = z.infer<typeof signUpSchema>;
