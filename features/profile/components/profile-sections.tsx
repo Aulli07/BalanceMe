@@ -62,13 +62,12 @@ export function ProfileSections() {
           Your account
         </h2>
         <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
-          <Link href="/profile/business-details">
-            <SettingRow
-              icon={LuBuilding2}
-              title="Business details"
-              subtitle="Name, contact and business category"
-            />
-          </Link>
+          <SettingRow
+            href="/profile/business-details"
+            icon={LuBuilding2}
+            title="Business details"
+            subtitle="Name, contact and business category"
+          />
           <div className="border-t border-[var(--line)]" />
           <SettingRow
             icon={LuMoon}
@@ -89,18 +88,21 @@ export function ProfileSections() {
         </h2>
         <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
           <SettingRow
+            href="/profile/about"
             icon={LuCircleHelp}
             title="About BalanceMe"
             subtitle="A clearer picture of your everyday business"
           />
           <div className="border-t border-[var(--line)]" />
           <SettingRow
+            href="/profile/help"
             icon={LuMessageCircle}
             title="Help & support"
             subtitle="Find answers and get a hand when you need it"
           />
           <div className="border-t border-[var(--line)]" />
           <SettingRow
+            href="/profile/privacy"
             icon={LuShieldCheck}
             title="Privacy & data"
             subtitle="Understand how your records stay yours"
@@ -117,6 +119,7 @@ function SettingRow({
   subtitle,
   value,
   message = false,
+  href,
   onClick,
 }: {
   icon: typeof LuBuilding2;
@@ -124,14 +127,14 @@ function SettingRow({
   subtitle: string;
   value?: string;
   message?: boolean;
+  href?: string;
   onClick?: () => void;
 }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-h-16 w-full items-center gap-2.5 px-3 py-2 text-left transition-colors active:bg-[var(--subtle-surface)]"
-    >
+  const rowClassName =
+    "flex min-h-16 w-full items-center gap-2.5 px-3 py-2 text-left transition-colors active:bg-[var(--subtle-surface)]";
+
+  const content = (
+    <>
       <span
         className={`grid size-7 shrink-0 place-items-center rounded-[11px] ${message ? "bg-[var(--red)] text-[var(--ink)]" : "bg-[var(--subtle-surface)] text-[var(--forest)]"}`}
       >
@@ -153,6 +156,20 @@ function SettingRow({
         )}
         <LuChevronRight className="size-5" aria-hidden="true" />
       </span>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} className={rowClassName}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" onClick={onClick} className={rowClassName}>
+      {content}
     </button>
   );
 }
