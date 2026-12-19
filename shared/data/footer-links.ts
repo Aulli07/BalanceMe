@@ -16,7 +16,7 @@ type FooterType = {
 
 export const footerLinks: FooterType[] = [
   {
-    to: "/",
+    to: "/dashboard",
     lightIcon: LuHouse,
     darkIcon: LuHouse,
     alt: "home-icon",
