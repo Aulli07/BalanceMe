@@ -12,6 +12,9 @@ import type {
 } from "../../features/dashboard/types/owe-type";
 import { isDebtOverdue } from "@/shared/utils/check-overdue-status";
 import { getOwedDetailsOfTransaction } from "./txn-owe-getters";
+import { sortCustomers } from "./sort-customer-debt-summaries";
+
+export { sortCustomers };
 
 export const DEBT_OVERDUE_AFTER_DAYS = 7;
 
@@ -119,23 +122,4 @@ export function getLargestCustomerOwe(businessId: string) {
     customerOwed: largest?.customer,
     maxAmount: largest?.owedAmount ?? 0,
   };
-}
-
-
-export function sortCustomers(customers: CustomerDebtSummary[]) {
-  return [...customers].sort((first, second) => {
-    if (first.customer.pinned !== second.customer.pinned) {
-      return first.customer.pinned ? -1 : 1;
-    }
-    if (first.hasOverdueDebt !== second.hasOverdueDebt) {
-      return first.hasOverdueDebt ? -1 : 1;
-    }
-
-    const oldestDifference =
-      new Date(first.oldestOutstandingAt).getTime() -
-      new Date(second.oldestOutstandingAt).getTime();
-    if (oldestDifference !== 0) return oldestDifference;
-
-    return second.owedAmount - first.owedAmount;
-  });
 }
