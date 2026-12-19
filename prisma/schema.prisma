@@ -8,19 +8,17 @@ datasource db {
 }
 
 model User {
-  id              String    @id
-  name            String
-  username        String?   @unique
-  displayUsername String?
-  phoneNo         String    @unique
-  businessName    String
-  email           String    @unique
-  emailVerified   Boolean   @default(false)
-  image           String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  sessions        Session[]
-  accounts        Account[]
+  id            String     @id
+  name          String
+  phoneNo       String     @unique
+  email         String     @unique
+  emailVerified Boolean    @default(false)
+  image         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  businesses    Business[]
 
   @@map("user")
 }
@@ -70,4 +68,172 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+enum TransactionType {
+  sale
+  repayment
+  sale_repayment
+
+  @@map("transaction_type")
+}
+
+enum NotificationCategory {
+  Paid
+  Owed
+  Analytics
+
+  @@map("notification_category")
+}
+
+enum ReminderChannel {
+  whatsapp
+  sms
+  email
+
+  @@map("reminder_channel")
+}
+
+model Business {
+  id            String              @id @default(cuid())
+  ownerId       String
+  name          String
+  category      String
+  isPrimary     Boolean             @default(false)
+  phone         String?
+  address       String?
+  currency      String              @default("NGN")
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  owner         User                @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  customers     Customer[]
+  transactions  Transaction[]
+  notifications Notification[]
+  receipts      Receipt[]
+  entryDrafts   WrittenEntryDraft[]
+
+  @@index([ownerId])
+  @@map("business")
+}
+
+model Customer {
+  id                  String              @id @default(cuid())
+  businessId          String
+  name                String
+  pinned              Boolean             @default(false)
+  phone               String?
+  email               String?
+  avatarUrl           String?
+  reminderDate        DateTime?
+  reminderNote        String?
+  lastRemindedChannel ReminderChannel?
+  lastRemindedAt      DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  business            Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  transactions        Transaction[]
+  notifications       Notification[]
+  entryDrafts         WrittenEntryDraft[]
+
+  @@index([businessId])
+  @@map("customer")
+}
+
+model Notification {
+  id            String               @id @default(cuid())
+  businessId    String
+  title         String
+  detail        String
+  category      NotificationCategory
+  unread        Boolean              @default(true)
+  createdAt     DateTime             @default(now())
+  transactionId String?
+  customerId    String?
+  business      Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  transaction   Transaction?         @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  customer      Customer?            @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, createdAt])
+  @@index([transactionId])
+  @@index([customerId])
+  @@map("notification")
+}
+
+model Receipt {
+  id            String      @id @default(cuid())
+  businessId    String
+  transactionId String      @unique
+  fileName      String
+  mimeType      String
+  sizeBytes     Int
+  storageKey    String
+  createdAt     DateTime    @default(now())
+  business      Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@map("receipt")
+}
+
+model Transaction {
+  id                String                @id @default(cuid())
+  businessId        String
+  customerId        String
+  type              TransactionType
+  note              String?
+  amountReceived    Decimal?              @db.Decimal(12, 2)
+  createdAt         DateTime              @default(now())
+  business          Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer          Customer              @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  sale              SaleDetails?
+  allocations       RepaymentAllocation[] @relation("PaymentAllocations")
+  allocatedPayments RepaymentAllocation[] @relation("SaleAllocations")
+  receipt           Receipt?
+  notifications     Notification[]
+
+  @@index([businessId, createdAt])
+  @@index([customerId, createdAt])
+  @@index([type])
+  @@map("transaction")
+}
+
+model SaleDetails {
+  id            String      @id @default(cuid())
+  transactionId String      @unique
+  description   String
+  productPrice  Decimal     @db.Decimal(12, 2)
+  amountPaid    Decimal     @db.Decimal(12, 2)
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@map("sale_details")
+}
+
+model RepaymentAllocation {
+  id                String      @id @default(cuid())
+  transactionId     String
+  saleTransactionId String
+  debtAmountPaid    Decimal     @db.Decimal(12, 2)
+  transaction       Transaction @relation("PaymentAllocations", fields: [transactionId], references: [id], onDelete: Cascade)
+  saleTransaction   Transaction @relation("SaleAllocations", fields: [saleTransactionId], references: [id], onDelete: Restrict)
+
+  @@unique([transactionId, saleTransactionId])
+  @@index([saleTransactionId])
+  @@map("repayment_allocation")
+}
+
+model WrittenEntryDraft {
+  id           String   @id @default(cuid())
+  businessId   String
+  customerId   String
+  description  String
+  productPrice Decimal  @db.Decimal(12, 2)
+  amountPaid   Decimal  @db.Decimal(12, 2)
+  amountOwed   Decimal  @db.Decimal(12, 2)
+  createdAt    DateTime @default(now())
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
+  @@index([customerId])
+  @@map("written_entry_draft")
 }
