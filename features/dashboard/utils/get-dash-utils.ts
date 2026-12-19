@@ -1,6 +1,6 @@
 import { formatNaira } from "@/shared/utils/format-naira";
 
-export function getWhatsAppHref(name: string, phone: string | undefined, owedAmount: number) {
+export function getWhatsAppHref(name: string, phone: string | null, owedAmount: number) {
   const digits = phone?.replace(/\D/g, "") ?? "";
   const recipient = digits.startsWith("0") ? `234${digits.slice(1)}` : digits;
   const firstName = name.trim().split(/\s+/)[0] ?? "there";
