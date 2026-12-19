@@ -37,7 +37,7 @@ export function SignInScreen() {
         return;
       }
 
-      router.push("/");
+      router.push("/dashboard");
     } catch {
       setError("root", {
         message: "Unable to connect. Please try again.",
@@ -65,8 +65,8 @@ export function SignInScreen() {
         >
           <div className="space-y-6">
             <AuthField
-              label="Email or Username"
-              placeholder="Adeola_123"
+              label="Email or Phone number"
+              placeholder="adeola@example.com or 08012345678"
               name="identifier"
               register={register}
               errors={errors}

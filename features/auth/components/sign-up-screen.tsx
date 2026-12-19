@@ -37,7 +37,7 @@ export function SignUpScreen() {
         return;
       }
 
-      router.push("/");
+      router.push("/onboarding/business");
     } catch {
       setError("root", {
         message: "Unable to connect. Please try again.",
@@ -81,22 +81,6 @@ export function SignUpScreen() {
             />
 
             <AuthField
-              label="Business name"
-              placeholder="Adeola Farm Supplies"
-              register={register}
-              name="businessName"
-              errors={errors}
-            />
-
-            <AuthField
-              label="Username (optional)"
-              placeholder="Adeola_123"
-              register={register}
-              name="username"
-              errors={errors}
-            />
-
-            <AuthField
               label="Email"
               placeholder="adeola@farmsupplies.ng"
               type="email"
@@ -127,7 +111,7 @@ export function SignUpScreen() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest-dark)] px-5 py-3 text-base font-bold text-[var(--ink)]"
+            className="mt-7 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest-dark)] px-5 py-3 text-base font-bold text-white"
           >
             {isSubmitting ? "Creating account..." : "Create account"}
             <LuArrowRight
