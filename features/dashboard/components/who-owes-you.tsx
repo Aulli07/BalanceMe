@@ -2,10 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LuPin } from "react-icons/lu";
 
-import {
-  getCustomerDebtSummaries,
-  sortCustomers,
-} from "@/shared/selectors/customer-owe-getters";
+import type { DashboardCustomerDebtSummary } from "../types/dashboard-summary-type";
 import { formatNaira } from "@/shared/utils/format-naira";
 
 import { getOwingAgeLabel, getWhatsAppHref } from "../utils/get-dash-utils";
@@ -15,9 +12,11 @@ import { getInitialsOfName } from "@/shared/utils/get-initials";
 
 
 
-export function WhoOwesYou({ businessId }: { businessId: string }) {
-  const customers = sortCustomers(getCustomerDebtSummaries(businessId));
-
+export function WhoOwesYou({
+  customers,
+}: {
+  customers: DashboardCustomerDebtSummary[];
+}) {
   return (
     <section aria-labelledby="who-owes-you-heading" className="mt-2">
       <div className="mb-3 flex items-center justify-between gap-3">

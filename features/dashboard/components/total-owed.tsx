@@ -1,11 +1,12 @@
 import { LuCircleAlert, LuUsersRound } from "react-icons/lu";
 
-import { getDebtDashboardSummary } from "../../../shared/selectors/customer-owe-getters";
 import { formatNaira } from "@/shared/utils/format-naira";
+import type { DashboardDebtSummary } from "../types/dashboard-summary-type";
 
-export function TotalOwed({ businessId }: { businessId: string }) {
-  const { totalOwedAmount, totalOverdueAmount, customers } =
-    getDebtDashboardSummary(businessId);
+
+
+export function TotalOwed({ summary }: { summary: DashboardDebtSummary }) {
+  const { totalOwedAmount, totalOverdueAmount, customers } = summary;
 
   return (
     <article className="relative overflow-hidden rounded-3xl bg-[var(--forest)] p-5 text-[var(--surface)] shadow-lg shadow-[var(--forest)]/10">

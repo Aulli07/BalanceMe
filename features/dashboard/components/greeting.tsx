@@ -1,12 +1,8 @@
 
-import { getUser } from "@/shared/selectors/getters";
 import { getTimePeriod } from "@/shared/utils/get-time-period";
 
-export function Greeting({businessId}: {businessId: string}) {
-  const user = getUser(businessId);
-  if (!user) return <h1>Hi there</h1>
-
-  const firstName = user.fullName.split(" ")[0];
+export function Greeting({ name }: { name: string }) {
+  const firstName = name.trim().split(/\s+/)[0] || "there";
   const timeOfDay = getTimePeriod(new Date());
   
   return (
