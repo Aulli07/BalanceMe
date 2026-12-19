@@ -1,4 +1,5 @@
-import { LuEye } from "react-icons/lu";
+import { useState } from "react";
+import { LuEye, LuEyeOff } from "react-icons/lu";
 import type {
   FieldErrors,
   FieldPath,
@@ -28,6 +29,7 @@ export function AuthField<TFieldValues extends FieldValues = FieldValues>({
   errors,
   fieldClassName = "",
 }: AuthFieldProps<TFieldValues>) {
+  const [showPassword, setShowPassword] = useState(false);
   const fieldId = `auth-${String(name).replace(/\./g, "-")}`;
   const fieldError = get(errors, name);
   const errorMessage =
@@ -44,7 +46,7 @@ export function AuthField<TFieldValues extends FieldValues = FieldValues>({
       <span className="relative mt-2 block">
         <input
           id={fieldId}
-          type={type}
+          type={password ? (showPassword ? "text" : "password") : type}
           placeholder={placeholder}
           aria-invalid={Boolean(errorMessage)}
           aria-describedby={errorMessage ? `${fieldId}-error` : undefined}
@@ -52,10 +54,19 @@ export function AuthField<TFieldValues extends FieldValues = FieldValues>({
           {...(register(name))}
         />
         {password && (
-          <LuEye
-            aria-hidden="true"
-            className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-[#828982]"
-          />
+          <button
+            type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((visible) => !visible)}
+            className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#828982] transition hover:text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--forest-soft)]"
+          >
+            {showPassword ? (
+              <LuEyeOff aria-hidden="true" className="size-5" />
+            ) : (
+              <LuEye aria-hidden="true" className="size-5" />
+            )}
+          </button>
         )}
       </span>
       {errorMessage && (
