@@ -1,21 +1,25 @@
 import { z } from "zod";
 
-const usernamePattern = /^[a-zA-Z0-9_.]{3,30}$/;
-
-const normalizePhoneNumber = (value: string) => {
+export const normalizePhoneNumber = (value: string) => {
   const compact = value.trim().replace(/[\s()-]/g, "");
   return compact.replace(/^\+?234(?=\d{10}$)/, "0");
 };
+
+export const isPhoneNumber = (value: string) =>
+  /^\d{11}$/.test(normalizePhoneNumber(value));
 
 export const signInSchema = z.object({
   identifier: z
     .string()
     .trim()
-    .min(1, "Enter your email or username")
+    .min(1, "Enter your email or phone number")
     .refine(
       (value) =>
-        z.email().safeParse(value).success || usernamePattern.test(value),
-      "Enter a valid email address or username",
+        z.email().safeParse(value).success || isPhoneNumber(value),
+      "Enter a valid email address or 11-digit phone number",
+    )
+    .transform((value) =>
+      isPhoneNumber(value) ? normalizePhoneNumber(value) : value,
     ),
   password: z.string().min(1, "Enter your password"),
 });
@@ -25,15 +29,6 @@ export const signUpSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters"),
   firstName: z.string().trim().min(1, "Enter your first name"),
   lastName: z.string().trim().min(1, "Enter your last name"),
-  businessName: z.string().trim().min(1, "Enter your business name"),
-  username: z
-    .string()
-    .trim()
-    .refine(
-      (value) => value === "" || usernamePattern.test(value),
-      "Use 3–30 letters, numbers, underscores, or periods",
-    )
-    .optional(),
   phoneNo: z
     .string()
     .trim()
