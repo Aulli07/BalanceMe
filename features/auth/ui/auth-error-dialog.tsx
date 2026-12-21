@@ -28,7 +28,7 @@ export function AuthErrorDialog({
       onClose={onClose}
       aria-labelledby="auth-error-title"
       aria-describedby="auth-error-message"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-transparent p-0 text-[var(--ink)] backdrop:bg-black/50"
+      className="m-auto w-[calc(100%-3rem)] max-w-md rounded-2xl bg-transparent p-0 text-[var(--ink)] backdrop:bg-black/50"
     >
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xl">
         <h2
