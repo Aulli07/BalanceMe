@@ -5,6 +5,7 @@ import {
 import type { NairaAmount } from "@/shared/types/domain";
 import { isInMonth } from "../utils/check-month-aligns";
 import { CustomerCollectedAmount } from "../types/amounts";
+import type { TransactionData } from "../services/get-transaction-data";
 
 
 
@@ -51,10 +52,17 @@ export function getLowestCollectedCustomer(
 }
 
 export function getCollectedAmountForMonth(
-  businessId: string,
+  transactions: TransactionData[],
   month: string,
 ): NairaAmount {
-  return mockTransactions
-    .filter((transaction) => transaction.businessId === businessId && isInMonth(transaction.createdAt, month))
-    .reduce((total, transaction) => total + (transaction.type === "sale" ? transaction.sale.amountPaid : transaction.amountReceived), 0);
+  return transactions
+    .filter((transaction) => isInMonth(transaction.createdAt, month))
+    .reduce(
+      (total, transaction) =>
+        total +
+        (transaction.type === "sale"
+          ? transaction.sale.amountPaid
+          : transaction.amountReceived),
+      0,
+    );
 }
