@@ -6,7 +6,7 @@ import {
 import type { NairaAmount } from "@/shared/types/domain";
 import { isInMonth } from "../utils/check-month-aligns";
 import { CustomerProductPriceAmount } from "../types/amounts";
-import type { TransactionData } from "../services/get-transaction-data";
+import { TransactionData } from "../types/txn-data-types";
 
 
 
