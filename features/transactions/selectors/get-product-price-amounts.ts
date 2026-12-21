@@ -6,6 +6,7 @@ import {
 import type { NairaAmount } from "@/shared/types/domain";
 import { isInMonth } from "../utils/check-month-aligns";
 import { CustomerProductPriceAmount } from "../types/amounts";
+import type { TransactionData } from "../services/get-transaction-data";
 
 
 
@@ -54,13 +55,17 @@ export function getLowestProductPriceCustomer(
 }
 
 export function getProductPriceForMonth(
-  businessId: string,
+  transactions: TransactionData[],
   month: string,
 ): NairaAmount {
-  return [...mockSaleTransactions, ...mockSaleRepaymentTransactions]
-    .filter(
-      (sale) =>
-        sale.businessId === businessId && isInMonth(sale.createdAt, month),
-    )
-    .reduce((total, sale) => total + sale.sale.productPrice, 0);
+  return transactions.reduce((total, transaction) => {
+    if (
+      transaction.type === "repayment" ||
+      !isInMonth(transaction.createdAt, month)
+    ) {
+      return total;
+    }
+
+    return total + transaction.sale.productPrice;
+  }, 0);
 }
