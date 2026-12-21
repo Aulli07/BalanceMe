@@ -10,7 +10,6 @@ import type {
   DebtSaleTransaction,
   OpenDebt,
 } from "../../features/dashboard/types/owe-type";
-import { isDebtOverdue } from "@/shared/utils/check-overdue-status";
 import { getOwedDetailsOfTransaction } from "./txn-owe-getters";
 import { sortCustomers } from "./sort-customer-debt-summaries";
 
