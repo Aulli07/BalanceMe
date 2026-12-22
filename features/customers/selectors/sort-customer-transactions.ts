@@ -1,9 +1,9 @@
 import type { CustomerTransactionItem } from "../types/customer-detail";
 
-export function sortCustomerTransactions(
-  transactions: CustomerTransactionItem[],
+export function sortCustomerTransactions<T extends CustomerTransactionItem>(
+  transactions: T[],
   order: "newest" | "oldest",
-): CustomerTransactionItem[] {
+): T[] {
   return [...transactions].sort((first, second) => {
     const timeDifference =
       new Date(first.createdAt).getTime() -

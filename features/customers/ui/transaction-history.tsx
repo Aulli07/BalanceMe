@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LuPlus, LuReceiptText, LuWallet } from "react-icons/lu";
-import type { CustomerTransactionItem } from "../types/customer-detail";
+import type { CustomerDetailTransactionItem } from "../types/customer-detail";
 import { getDateString } from "@/features/transactions/utils/get-date-string";
 import { formatNaira } from "@/shared/utils/format-naira";
 import { sortCustomerTransactions } from "../selectors/sort-customer-transactions";
@@ -11,7 +11,7 @@ import { TransactionItemDetail } from "./transaction-item-detail";
 export function CustomerTransactionHistory({
   transactions,
 }: {
-  transactions: CustomerTransactionItem[];
+  transactions: CustomerDetailTransactionItem[];
 }) {
   const [oldestFirst, setOldestFirst] = useState(false);
   const sortedTransactions = sortCustomerTransactions(
@@ -53,7 +53,7 @@ export function CustomerTransactionHistory({
 function TransactionItem({
   transaction,
 }: {
-  transaction: CustomerTransactionItem;
+  transaction: CustomerDetailTransactionItem;
 }) {
   const isRepayment = transaction.type === "repayment";
 
