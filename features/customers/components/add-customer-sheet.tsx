@@ -4,20 +4,16 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { LuX, LuUser, LuPhone, LuMail, LuImagePlus } from "react-icons/lu";
-import {
-  validateCustomerInput,
-  addCustomer,
-} from "../selectors/add-customer";
+import { validateCustomerInput } from "../selectors/add-customer";
+import { createCustomerAction } from "../services/create-customer-action";
 import { AddCustomerSheetProps } from "../types/customer-detail";
 import { FormField } from "../ui/form-field";
-
 
 export function AddCustomerSheet({
   open,
   setOpen,
   onCustomerAdded,
 }: AddCustomerSheetProps) {
-
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -39,7 +35,7 @@ export function AddCustomerSheet({
     setOpen(false);
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     const validationError = validateCustomerInput({ name, phone, email });
     if (validationError) {
       setError(validationError);
@@ -49,10 +45,21 @@ export function AddCustomerSheet({
     setSaving(true);
     setError(null);
 
-    addCustomer({ name, phone, email });
-    resetForm();
-    setOpen(false);
-    onCustomerAdded?.();
+    try {
+      const result = await createCustomerAction({ name, phone, email });
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      resetForm();
+      setOpen(false);
+      onCustomerAdded();
+    } catch {
+      setError("Could not add customer. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return createPortal(
