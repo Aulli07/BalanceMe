@@ -1,29 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LuPin } from "react-icons/lu";
-import { Customer } from "@/shared/types/domain";
-
-import { getCustomerDebtSummaries } from "@/shared/selectors/customer-owe-getters";
+import type { CustomerListItem } from "../types/customer-list";
 import { getOwingAgeLabel } from "@/features/dashboard/utils/get-dash-utils";
-import { ACTIVE_BUSINESS_ID } from "@/shared/data/domain-mock-data";
 import { getInitialsOfName } from "@/shared/utils/get-initials";
-
-
 
 export function CustomerSummary({
   visibleCustomers,
 }: {
-  visibleCustomers: Customer[];
+  visibleCustomers: CustomerListItem[];
 }) {
-  const debtSummaries = getCustomerDebtSummaries(ACTIVE_BUSINESS_ID);
-
   return (
     <div className="mt-5 grid gap-3">
       {visibleCustomers.map((customer) => {
-        const summary = debtSummaries.find(
-          (item) => item.customer.id === customer.id,
-        );
-
         return (
           <Link
             href={`/customers/${customer.id}`}
@@ -56,9 +45,9 @@ export function CustomerSummary({
                 )}
               </span>
             </span>
-            {summary ? (
+            {customer.owedAmount > 0 && customer.oldestOutstandingAt ? (
               <span className="shrink-0 rounded-lg bg-[#f7e4d3] dark:bg-[var(--forest)]/10 px-2.5 py-1.5 text-right text-[11px] font-bold text-[#81502f] dark:text-[#ec8c77] dark:border dark:border-[#ec8c77]">
-                {getOwingAgeLabel(summary.oldestOutstandingAt)}
+                {getOwingAgeLabel(customer.oldestOutstandingAt)}
               </span>
             ) : (
               <span className="shrink-0 rounded-lg bg-[#e2ecd7] px-2.5 py-1 text-right text-xs font-bold text-[var(--forest)]">
