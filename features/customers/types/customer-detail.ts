@@ -22,11 +22,32 @@ export interface CustomerTransactionItem {
   categoryName?: string;
 }
 
+export interface CustomerDetailTransactionItem extends CustomerTransactionItem {
+  breakdown: CustomerTransactionBreakdown;
+}
+
+export interface CustomerTransactionBreakdown {
+  transactionType: CustomerTransactionItem["type"];
+  sale?: {
+    description: string;
+    productPrice: NairaAmount;
+    amountPaid: NairaAmount;
+  };
+  balanceBefore: NairaAmount;
+  balanceAfter: NairaAmount;
+  allocations: Array<{
+    saleTransactionId: string;
+    debtAmountPaid: NairaAmount;
+    purchaseDescription: string;
+  }>;
+  repaymentTotal: NairaAmount;
+  newSaleOwed: NairaAmount;
+}
 
 export interface AddCustomerSheetProps {
   open: boolean;
   setOpen: (open: boolean) => void;
-  onCustomerAdded?: () => void;
+  onCustomerAdded: () => void;
 }
 
 export interface AddCustomerInput {
