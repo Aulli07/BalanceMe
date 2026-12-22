@@ -3,10 +3,10 @@ import "server-only";
 import prisma from "@/lib/prisma";
 import type { Customer } from "@/shared/types/domain";
 import type {
-  CustomerDetailData,
+  CustomerDetailTransactionItem,
   CustomerTransactionBreakdown,
-  CustomerTransactionItem,
 } from "../types/customer-detail";
+import type { CustomerDetailData } from "../types/types";
 
 const monthLabels = [
   "Jan",
@@ -88,7 +88,7 @@ export async function getCustomerDetailData(
   let balance = 0;
   let paidTotalAmount = 0;
   let owesNowAmount = 0;
-  const transactionItems: CustomerTransactionItem[] = [];
+  const transactionItems: CustomerDetailTransactionItem[] = [];
   const monthlyCounts = new Map<string, number>();
 
   for (const transaction of record.transactions) {
@@ -120,8 +120,12 @@ export async function getCustomerDetailData(
     const transactionChange =
       transaction.type === "repayment"
         ? -repaymentTotal
-        : newSaleOwed - allocatedToSale;
+        : newSaleOwed -
+          (transaction.type === "sale_repayment" ? allocatedToSale : 0);
     balance = Math.max(0, balance + transactionChange);
+    const saleOutstanding = sale
+      ? Math.max(0, sale.productPrice - sale.amountPaid - allocatedToSale)
+      : 0;
 
     if (sale) {
       owesNowAmount += Math.max(
@@ -166,7 +170,12 @@ export async function getCustomerDetailData(
           ? (sale?.amountPaid ?? 0)
           : (transaction.amountReceived?.toNumber() ?? 0),
       createdAt,
-      paymentStatus: balance === 0 ? "Settled" : "Partially paid",
+      paymentStatus:
+        transaction.type === "repayment"
+          ? "Received"
+          : saleOutstanding === 0
+            ? "Settled"
+            : "Partially paid",
       breakdown,
     });
   }
