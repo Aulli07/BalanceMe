@@ -1,43 +1,25 @@
-"use client";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-import { useState } from "react";
+import { CustomersScreen } from "@/features/customers/components/customers-screen";
+import { getCustomerListData } from "@/features/customers/services/get-customer-list-data";
+import { auth } from "@/lib/auth";
+import prisma from "@/lib/prisma";
 
-import { ACTIVE_BUSINESS_ID } from "@/shared/data/domain-mock-data";
-import type { Customer } from "@/shared/types/domain";
+export const dynamic = "force-dynamic";
 
-import { CustomerHeader } from "@/features/customers/components/customer-header";
-import { CustomerInput } from "@/features/customers/components/customer-input";
-import { CustomerFilter } from "@/features/customers/components/customer-filter";
-import { CustomerSummary } from "@/features/customers/components/customer-summary";
-import { AddCustomerSheet } from "@/features/customers/components/add-customer-sheet";
+export default async function CustomersPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/sign-in");
 
-import { getCustomers } from "@/shared/selectors/customer-getters";
+  const activeBusiness = await prisma.business.findFirst({
+    where: { ownerId: session.user.id },
+    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+    select: { id: true },
+  });
+  if (!activeBusiness) redirect("/onboarding/business");
 
+  const customers = await getCustomerListData(activeBusiness.id);
 
-
-export default function CustomersPage() {
-  const [refreshKey, setRefreshKey] = useState(0);
-  const customers = getCustomers(ACTIVE_BUSINESS_ID);
-  const [visibleCustomers, setVisibleCustomers] = useState<Customer[]>(customers);
-  const [addOpen, setAddOpen] = useState(false);
-
-  function handleCustomerAdded() {
-    const updated = getCustomers(ACTIVE_BUSINESS_ID);
-    setVisibleCustomers(updated);
-    setRefreshKey((k) => k + 1);
-  }
-
-  return (
-    <main className="mt-5 px-5 mb-17 bg-[var(--paper)] text-[var(--ink)]">
-      <CustomerHeader onAddCustomer={() => setAddOpen(true)} />
-      <CustomerInput key={`input-${refreshKey}`} setVisibleCustomers={setVisibleCustomers} />
-      <CustomerFilter key={`filter-${refreshKey}`} setVisibleCustomers={setVisibleCustomers} />
-      <CustomerSummary visibleCustomers={visibleCustomers} />
-      <AddCustomerSheet
-        open={addOpen}
-        setOpen={setAddOpen}
-        onCustomerAdded={handleCustomerAdded}
-      />
-    </main>
-  );
+  return <CustomersScreen customers={customers} />;
 }
