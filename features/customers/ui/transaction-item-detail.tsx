@@ -1,17 +1,12 @@
 import { LuChevronDown } from "react-icons/lu";
-import { getCustomerTransactionBreakdown } from "../selectors/get-customer-transaction-breakdown";
+import type { CustomerTransactionBreakdown } from "../types/customer-detail";
 import { formatNaira } from "@/shared/utils/format-naira";
 
-
-
 export function TransactionItemDetail({
-  transactionId,
+  breakdown,
 }: {
-  transactionId: string;
+  breakdown: CustomerTransactionBreakdown;
 }) {
-  const breakdown = getCustomerTransactionBreakdown(transactionId);
-  if (!breakdown) return null;
-
   return (
     <details className="w-full overflow-hidden rounded-xl border border-[#e4e9df] bg-[var(--surface)] dark:border-[var(--line)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 [&::-webkit-details-marker]:hidden">

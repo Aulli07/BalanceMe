@@ -8,8 +8,6 @@ import { formatNaira } from "@/shared/utils/format-naira";
 import { sortCustomerTransactions } from "../selectors/sort-customer-transactions";
 import { TransactionItemDetail } from "./transaction-item-detail";
 
-
-
 export function CustomerTransactionHistory({
   transactions,
 }: {
@@ -52,7 +50,6 @@ export function CustomerTransactionHistory({
   );
 }
 
-
 function TransactionItem({
   transaction,
 }: {
@@ -90,7 +87,7 @@ function TransactionItem({
           </p> */}
         </div>
       </Link>
-      <TransactionItemDetail transactionId={transaction.id} />
+      <TransactionItemDetail breakdown={transaction.breakdown} />
     </div>
   );
 }
