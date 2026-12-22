@@ -1,17 +1,12 @@
-import { Dispatch, SetStateAction, useState } from "react";
 import { customerFilters } from "../data/customers";
-import { filterCustomers } from "../selectors/filter-customers";
-import { Customer } from "@/shared/types/domain";
-
-
 
 export function CustomerFilter({
-  setVisibleCustomers
-} : {
-  setVisibleCustomers: Dispatch<SetStateAction<Customer[]>>
+  activeFilter,
+  onFilterChange,
+}: {
+  activeFilter: (typeof customerFilters)[number];
+  onFilterChange: (filter: (typeof customerFilters)[number]) => void;
 }) {
-  const [activeFilter, setActiveFilter] = useState<(typeof customerFilters)[number]>("All");
-
   return (
     <div
       className="mt-3 flex items-center overflow-x-auto gap-2"
@@ -27,9 +22,7 @@ export function CustomerFilter({
             type="button"
             aria-pressed={isActive}
             onClick={() => {
-              setActiveFilter(filter);
-              const filtered = filterCustomers(filter);
-              setVisibleCustomers(filtered);
+              onFilterChange(filter);
             }}
             className={`px-3.5 py-1 rounded-full text-[13px] font-bold transition ${
               isActive
@@ -42,5 +35,5 @@ export function CustomerFilter({
         );
       })}
     </div>
-  )
+  );
 }
