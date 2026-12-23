@@ -2,16 +2,16 @@ import type {
   SaleRepaymentTransaction,
   SaleTransaction,
 } from "@/shared/types/domain";
-import { getCustomer } from "@/shared/selectors/customer-getters";
 import { getDueDate } from "@/shared/utils/get-due-date";
 import { DetailRow } from "./detail-row";
 
 export function SaleDetails({
   transaction,
+  customerName,
 }: {
   transaction: SaleTransaction | SaleRepaymentTransaction;
+  customerName: string;
 }) {
-  const customer = getCustomer(transaction.customerId);
   const dueDate = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "long",
@@ -24,7 +24,7 @@ export function SaleDetails({
       <dl className="mt-3 divide-y divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4">
         <DetailRow
           label="Customer"
-          value={customer?.name ?? "Unknown customer"}
+          value={customerName}
         />
         <DetailRow label="Description" value={transaction.sale.description} />
         <DetailRow label="Due date" value={dueDate} />

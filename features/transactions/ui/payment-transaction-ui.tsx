@@ -1,4 +1,3 @@
-import { getCustomer } from "@/shared/selectors/customer-getters";
 import type { PaymentTransactionUiProps } from "../types/transaction-props";
 import { DetailRow } from "./detail-row";
 import { RepaymentAllocations } from "./repayment-allocations";
@@ -9,9 +8,8 @@ export function PaymentTransactionUi({
   transaction,
   amountPaid,
   allocations,
+  customerName,
 }: PaymentTransactionUiProps) {
-  const customer = getCustomer(transaction.customerId);
-
   return (
     <section className="mt-5 flex flex-col px-5">
       <TransactionHero
@@ -23,7 +21,7 @@ export function PaymentTransactionUi({
         <dl className="mt-3 divide-y divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4">
           <DetailRow
             label="Customer"
-            value={customer?.name ?? "Unknown customer"}
+            value={customerName}
           />
           {transaction.note && (
             <DetailRow label="Note" value={transaction.note} />
