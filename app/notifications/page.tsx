@@ -1,35 +1,24 @@
-"use client";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-import { useMemo, useState } from "react";
-import { NotificationFilters } from "@/features/notifications/components/notification-filters";
-import { NotificationList } from "@/features/notifications/components/notification-list";
-import { NotificationsHeader } from "@/features/notifications/components/notifications-header";
-import { type NotificationFilter } from "@/features/notifications/constants";
-import { getVisibleNotifications } from "@/features/notifications/selectors/get-visible-notifs";
+import { NotificationsScreen } from "@/features/notifications/components/notifications-screen";
+import { getNotificationData } from "@/features/notifications/services/get-notification-data";
+import { auth } from "@/lib/auth";
+import prisma from "@/lib/prisma";
 
-import { ACTIVE_BUSINESS_ID } from "@/shared/data/domain-mock-data";
-import { getNotifications } from "@/shared/selectors/getters";
+export const dynamic = "force-dynamic";
 
+export default async function NotificationsPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/sign-in");
 
-export default function NotificationsPage() {
-  const [activeFilter, setActiveFilter] = useState<NotificationFilter>("All");
-  const [query, setQuery] = useState("");
+  const business = await prisma.business.findFirst({
+    where: { ownerId: session.user.id },
+    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+    select: { id: true },
+  });
+  if (!business) redirect("/onboarding/business");
 
-  const notifications = getNotifications(ACTIVE_BUSINESS_ID);
-
-  const visibleNotifications = useMemo(
-    () => getVisibleNotifications(notifications, activeFilter, query),
-    [activeFilter, query],
-  );
-
-  return (
-    <main className="min-h-screen bg-[var(--paper)] pb-24 text-[var(--ink)]">
-      <NotificationsHeader query={query} onQueryChange={setQuery} />
-      <NotificationFilters
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-      />
-      <NotificationList notifications={visibleNotifications} />
-    </main>
-  );
+  const notifications = await getNotificationData(business.id);
+  return <NotificationsScreen notifications={notifications} />;
 }
