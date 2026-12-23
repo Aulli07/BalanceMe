@@ -1,56 +1,22 @@
-"use client";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-import { useMemo, useState } from "react";
+import { auth } from "@/lib/auth";
+import prisma from "@/lib/prisma";
+import { getTransactionData } from "@/features/transactions/services/get-transaction-data";
+import { AnalyticsScreen } from "@/features/analytics/components/analytics-screen";
 
-import { AnalyticsHeader } from "@/features/analytics/components/analytics-header";
-import { AnalyticsPeriodSelector } from "@/features/analytics/components/analytics-period-selector";
-import { AnalyticsSummaryCards } from "@/features/analytics/components/analytics-summary-cards";
-import { CustomerRankings } from "@/features/analytics/components/customer-rankings";
-import { MoneyTrend } from "@/features/analytics/components/money-trend";
-import { getAnalyticsData } from "@/features/analytics/selectors/get-analytics-data";
-import { handleExport } from "@/features/analytics/selectors/handle-export";
-import {
-  ANALYTICS_PERIODS,
-  type AnalyticsPeriod,
-  type AnalyticsSelection,
-} from "@/features/analytics/data/analytics-data";
-import { months } from "@/features/transactions/data/txn-stuff";
+export default async function TransactionAnalyticsPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/sign-in");
 
-import { ACTIVE_BUSINESS_ID } from "@/shared/data/domain-mock-data";
+  const business = await prisma.business.findFirst({
+    where: { ownerId: session.user.id },
+    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+    select: { id: true },
+  });
+  if (!business) redirect("/onboarding/business");
 
-
-
-export default function TransactionAnalytics() {
-  const [selection, setSelection] = useState<AnalyticsSelection>("TODAY");
-
-  const isDayPeriod = (value: AnalyticsSelection): value is AnalyticsPeriod =>
-    ANALYTICS_PERIODS.some((period) => period.id === value);
-
-  const analytics = useMemo(
-    () =>
-      isDayPeriod(selection)
-        ? getAnalyticsData(ACTIVE_BUSINESS_ID, selection)
-        : getAnalyticsData(ACTIVE_BUSINESS_ID, "TODAY", selection),
-    [selection],
-  );
-
-  return (
-    <main className="min-h-screen bg-[var(--paper)] pb-20 text-[var(--ink)]">
-      <AnalyticsHeader onExport={() => handleExport(analytics, selection)} />
-      <div className="space-y-7 px-5 pt-4">
-        <AnalyticsPeriodSelector
-          periods={ANALYTICS_PERIODS}
-          selectedPeriod={selection}
-          onPeriodChange={setSelection}
-          months={months}
-        />
-        <AnalyticsSummaryCards summary={analytics.summary} />
-        <MoneyTrend points={analytics.trend} />
-        <CustomerRankings
-          topCustomers={analytics.topCustomers}
-          topOwers={analytics.topOwers}
-        />
-      </div>
-    </main>
-  );
+  const transactions = await getTransactionData(business.id);
+  return <AnalyticsScreen transactions={transactions} />;
 }
