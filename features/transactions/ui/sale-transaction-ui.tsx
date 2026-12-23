@@ -9,6 +9,7 @@ export function SaleTransactionUi({
   productPrice,
   amountPaid,
   balance,
+  customerName,
 }: SaleTransactionUiProps) {
   return (
     <section className="flex flex-col px-5">
@@ -22,7 +23,7 @@ export function SaleTransactionUi({
         amountPaid={amountPaid}
         balance={balance}
       />
-      <SaleDetails transaction={transaction} />
+      <SaleDetails transaction={transaction} customerName={customerName} />
       <TransactionDateActions createdAt={transaction.createdAt} />
     </section>
   );
