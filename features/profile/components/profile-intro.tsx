@@ -1,29 +1,31 @@
 import Image from "next/image";
-import { ACTIVE_BUSINESS_ID } from "@/shared/data/domain-mock-data";
-import { getBusiness, getUser } from "@/shared/selectors/getters";
 import { getInitialsOfName } from "@/shared/utils/get-initials";
 
-export function ProfileIntro() {
-  const business = getBusiness(ACTIVE_BUSINESS_ID);
-  const user = getUser(ACTIVE_BUSINESS_ID);
-  if (!user) return <p>Not found</p>;
-
+export function ProfileIntro({
+  name,
+  businessName,
+  avatarUrl,
+}: {
+  name: string;
+  businessName: string;
+  avatarUrl?: string;
+}) {
   return (
     <section
       className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 py-3 shadow-sm shadow-[var(--forest)]/5"
       aria-label="Business profile"
     >
-      {user.avatarUrl ? (
+      {avatarUrl ? (
         <Image
-          src={user.avatarUrl}
-          alt={user.fullName}
+          src={avatarUrl}
+          alt={name}
           width={72}
           height={72}
           className="relative z-10 size-18 shrink-0 rounded-full border-[3px] border-[var(--surface)] object-cover shadow-sm"
         />
       ) : (
         <div className="relative z-10 grid size-18 shrink-0 place-items-center rounded-full border-[3px] border-[var(--surface)] bg-[var(--lime)] text-2xl font-extrabold tracking-tight text-[var(--forest)] shadow-sm">
-          {getInitialsOfName(user.fullName)}
+          {getInitialsOfName(name)}
         </div>
       )}
       <div className="relative z-10 min-w-0 flex-1">
@@ -32,10 +34,10 @@ export function ProfileIntro() {
           Your business profile
         </p> */}
         <p className="truncate text-2xl font-extrabold leading-tight tracking-tight text-[var(--ink)]">
-          {user.fullName}
+          {name}
         </p>
         <p className="mt-1 truncate text-[15px] font-semibold text-[var(--muted)]">
-          {business?.name ?? "Your business"}
+          {businessName}
         </p>
         {/* <p className="mt-1.5 truncate text-[10px] font-medium text-[#899486]">
           {business?.category ?? "Business"}
