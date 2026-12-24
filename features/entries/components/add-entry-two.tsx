@@ -5,53 +5,74 @@ import Image from "next/image";
 import { LuArrowRight } from "react-icons/lu";
 import { formatPurchaseDate } from "@/shared/utils/get-time-period";
 import { AmountLabel } from "../ui/amount-label";
-import { FormType } from "../types/entry-type";
-import { addEntry } from "../selectors/add-entry";
+import type { FormType } from "../types/entry-type";
 import { resetEntryForm } from "../selectors/reset-entry-form";
+import { createEntryAction } from "../services/create-entry-action";
 import { getOwedDetailsOfTransaction } from "@/shared/selectors/txn-owe-getters";
-import {
-  validateEntryDetails,
-  type EntryDetailsValidationErrors,
-} from "../selectors/can-continue-entry-two";
-
-
-
 
 export function AddEntryTwo({ form }: { form: FormType }) {
   const { setStep } = form;
-  const [hasAttemptedComplete, setHasAttemptedComplete] = useState(false);
-  const validationErrors = validateEntryDetails(form);
-  const hasValidationErrors = Boolean(
-    validationErrors.description || validationErrors.receipt,
-  );
+  const [serverError, setServerError] = useState<string | null>(null);
 
-  function handleSubmit() {
-    addEntry(form);
-    resetEntryForm(form);
-    setStep(3);
+  async function onSubmit() {
+    if (!form.customer) {
+      setServerError("Select a customer.");
+      return;
+    }
+
+    setServerError(null);
+
+    try {
+      const result = await createEntryAction({
+        customerId: form.customer.id,
+        mode:
+          form.entryType === 0
+            ? "sale"
+            : form.entryType === 1
+              ? "repayment"
+              : "sale_repayment",
+        description: form.description,
+        productPrice: Number(form.productPrice),
+        amountPaid: Number(form.amountPaid),
+        amountRepaid: Number(form.amountRepaid),
+        selectedSaleIds: form.selectedPurchases.map((purchase) => purchase.id),
+      });
+
+      if (result.error) {
+        setServerError(result.error);
+        return;
+      }
+
+      resetEntryForm(form);
+      setStep(3);
+    } catch {
+      setServerError("Could not add entry. Please try again.");
+    }
   }
 
   return (
-    <main className="flex flex-col px-5 pb-20 pt-5">
+    <form
+      onSubmit={form.handleSubmit(onSubmit)}
+      onChange={() => setServerError(null)}
+      className="flex flex-col px-5 pb-20 pt-5"
+    >
       <EntryConfirmedDetails
         form={form}
       />
-      <EntryDescription
-        form={form}
-        validationErrors={hasAttemptedComplete ? validationErrors : {}}
-      />
+      <EntryDescription form={form} />
+      {serverError && (
+        <p role="alert" className="mt-3 text-sm font-semibold text-[#a43826]">
+          {serverError}
+        </p>
+      )}
       <button
-        type="button"
-        disabled={hasAttemptedComplete && hasValidationErrors}
-        onClick={() => {
-          setHasAttemptedComplete(true);
-          if (!hasValidationErrors) handleSubmit();
-        }}
+        type="submit"
+        disabled={form.isSubmitting}
         className="mt-4 flex w-full items-center justify-center gap-1 rounded-2xl bg-[var(--forest)] px-5 py-3 text-[16px] font-bold text-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Complete <LuArrowRight className="size-5" aria-hidden="true" />
+        {form.isSubmitting ? "Saving..." : "Complete"} <LuArrowRight className="size-5" aria-hidden="true" />
       </button>
-    </main>
+    </form>
   );
 }
 
@@ -155,10 +176,8 @@ function EntryConfirmedDetails({form} : {form: FormType}) {
 
 function EntryDescription({
   form,
-  validationErrors,
 }: {
   form: FormType;
-  validationErrors: EntryDetailsValidationErrors;
 }) {
   const {
     entryType,
@@ -205,19 +224,23 @@ function EntryDescription({
         <label className="grid gap-2 text-sm font-bold text-[var(--ink)]">
           Sale Description
           <textarea
+            aria-invalid={Boolean(form.errors.description)}
+            aria-describedby={
+              form.errors.description ? "entry-description-error" : undefined
+            }
             rows={3}
             value={description ?? ""}
-            onChange={(event) => setDescription?.(event.target.value)}
+            onChange={(event) => setDescription(event.target.value)}
             placeholder="What was this entry for?"
             className="resize-none rounded-xl border border-[#dfe6d9] bg-[var(--surface)] px-4 py-3"
           />
-          {validationErrors.description && (
+          {form.errors.description?.message && (
             <p
               id="entry-description-error"
               role="alert"
               className="text-xs font-semibold text-[#a43826]"
             >
-              {validationErrors.description}
+              {form.errors.description.message}
             </p>
           )}
         </label>
@@ -231,13 +254,21 @@ function EntryDescription({
         <input
           type="file"
           accept="image/*,application/pdf"
-          onChange={(event) => setReceipt?.(event.target.files?.[0])}
+          aria-invalid={Boolean(form.errors.receipt)}
+          aria-describedby={
+            form.errors.receipt ? "entry-receipt-error" : undefined
+          }
+          onChange={(event) => setReceipt(event.target.files?.[0])}
           className="sr-only"
         />
       </label>
-      {validationErrors.receipt && (
-        <p role="alert" className="text-xs font-semibold text-[#a43826]">
-          {validationErrors.receipt}
+      {form.errors.receipt?.message && (
+        <p
+          id="entry-receipt-error"
+          role="alert"
+          className="text-xs font-semibold text-[#a43826]"
+        >
+          {form.errors.receipt.message}
         </p>
       )}
     </section>
