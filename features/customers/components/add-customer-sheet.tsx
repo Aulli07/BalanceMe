@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { LuX, LuUser, LuPhone, LuMail, LuImagePlus } from "react-icons/lu";
-import { validateCustomerInput } from "../selectors/add-customer";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, type SubmitHandler } from "react-hook-form";
 import { createCustomerAction } from "../services/create-customer-action";
-import { AddCustomerSheetProps } from "../types/customer-detail";
+import type { AddCustomerSheetProps } from "../types/customer-detail";
+import {
+  customerInputSchema,
+  type AddCustomerInput,
+} from "../types/customer-input";
 import { FormField } from "../ui/form-field";
 
 export function AddCustomerSheet({
@@ -14,20 +18,23 @@ export function AddCustomerSheet({
   setOpen,
   onCustomerAdded,
 }: AddCustomerSheetProps) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    clearErrors,
+    formState: { errors, isSubmitting },
+  } = useForm<AddCustomerInput>({
+    resolver: zodResolver(customerInputSchema),
+    defaultValues: { name: "", phone: "", email: "" },
+  });
 
   if (typeof document === "undefined") return null;
 
   function resetForm() {
-    setName("");
-    setPhone("");
-    setEmail("");
-    setError(null);
-    setSaving(false);
+    reset();
+    clearErrors();
   }
 
   function handleClose() {
@@ -35,20 +42,11 @@ export function AddCustomerSheet({
     setOpen(false);
   }
 
-  async function handleSubmit() {
-    const validationError = validateCustomerInput({ name, phone, email });
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
-    setSaving(true);
-    setError(null);
-
+  const onSubmit: SubmitHandler<AddCustomerInput> = async (data) => {
     try {
-      const result = await createCustomerAction({ name, phone, email });
+      const result = await createCustomerAction(data);
       if (result.error) {
-        setError(result.error);
+        setError("root", { message: result.error });
         return;
       }
 
@@ -56,11 +54,11 @@ export function AddCustomerSheet({
       setOpen(false);
       onCustomerAdded();
     } catch {
-      setError("Could not add customer. Please try again.");
-    } finally {
-      setSaving(false);
+      setError("root", {
+        message: "Could not add customer. Please try again.",
+      });
     }
-  }
+  };
 
   return createPortal(
     <AnimatePresence>
@@ -99,15 +97,19 @@ export function AddCustomerSheet({
               </button>
             </div>
 
-            {/* Form fields */}
-            <div className="mt-5 grid gap-4">
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              onChange={() => clearErrors("root")}
+              className="mt-5 grid gap-4"
+            >
               {/* Name */}
               <FormField
                 icon={<LuUser className="size-[18px]" />}
                 label="Customer name"
                 placeholder="e.g. Mariam Bello"
-                value={name}
-                onChange={setName}
+                name="name"
+                register={register}
+                errors={errors}
                 required
               />
 
@@ -116,8 +118,9 @@ export function AddCustomerSheet({
                 icon={<LuPhone className="size-[18px]" />}
                 label="Phone number"
                 placeholder="+234 801 234 5678"
-                value={phone}
-                onChange={setPhone}
+                name="phone"
+                register={register}
+                errors={errors}
                 type="tel"
               />
 
@@ -126,8 +129,9 @@ export function AddCustomerSheet({
                 icon={<LuMail className="size-[18px]" />}
                 label="Email address"
                 placeholder="customer@example.com"
-                value={email}
-                onChange={setEmail}
+                name="email"
+                register={register}
+                errors={errors}
                 type="email"
               />
 
@@ -145,22 +149,20 @@ export function AddCustomerSheet({
                   </p>
                 </div>
               </div>
-            </div>
+              {errors.root?.message && (
+                <p role="alert" className="text-sm font-medium text-red-500">
+                  {errors.root.message}
+                </p>
+              )}
 
-            {/* Error message */}
-            {error && (
-              <p className="mt-3 text-sm font-medium text-red-500">{error}</p>
-            )}
-
-            {/* Submit button */}
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={saving}
-              className="mt-6 w-full rounded-full bg-[var(--forest)] py-3.5 text-base font-bold text-white transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-50"
-            >
-              {saving ? "Adding…" : "Add customer"}
-            </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="mt-2 w-full rounded-full bg-[var(--forest)] py-3.5 text-base font-bold text-white transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-50"
+              >
+                {isSubmitting ? "Adding…" : "Add customer"}
+              </button>
+            </form>
           </motion.div>
         </motion.div>
       )}
