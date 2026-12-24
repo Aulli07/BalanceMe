@@ -5,19 +5,24 @@ import { LuChevronDown, LuSearch } from "react-icons/lu";
 
 import { filterCustomersByName } from "../selectors/filter-customers-by-name";
 
-import { mockCustomers } from "@/shared/data/domain-mock-data";
+import type { Customer } from "@/shared/types/domain";
 import { FormType } from "../types/entry-type";
 
 export function EntryCustomer({
   setCustomer,
   customer,
+  customers,
 }: {
   setCustomer?: FormType["setCustomer"];
   customer?: FormType["customer"];
+  customers: Customer[];
 }) {
   const [selectedTrigger, setSelectedTrigger] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const filteredCustomers = filterCustomersByName(mockCustomers, searchQuery);
+  const filteredCustomers = filterCustomersByName(
+    customers,
+    searchQuery,
+  );
 
   const closePicker = () => {
     setSelectedTrigger(false);

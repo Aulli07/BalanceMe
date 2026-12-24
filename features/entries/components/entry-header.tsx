@@ -1,6 +1,5 @@
 "use client";
 
-import { Dispatch, SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { LuArrowLeft } from "react-icons/lu";
 
@@ -11,7 +10,7 @@ export function AddEntryHeader({
   setStep
 }: {
   step: 1 | 2 | 3;
-  setStep: Dispatch<SetStateAction<1|2|3>>
+  setStep: (step: 1 | 2 | 3) => void;
 }) {
   const router = useRouter();
   const goBack = () => {
