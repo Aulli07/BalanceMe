@@ -2,26 +2,57 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  useForm,
+  type SubmitHandler,
+  type UseFormRegister,
+} from "react-hook-form";
 import { LuArrowLeft, LuBuilding2, LuSave, LuUserRound } from "react-icons/lu";
 
 import { saveBusinessDetails } from "../services/update-details";
-import type { BusinessDetails } from "../types/business-details";
+import {
+  businessDetailsSchema,
+  type BusinessDetails,
+} from "../types/business-details";
 
 export function BusinessDetailsForm({
   initialDetails,
 }: {
   initialDetails: BusinessDetails;
 }) {
-  const [details, setDetails] = useState(initialDetails);
-  const [hasChanges, setHasChanges] = useState(false);
-  const [saveMessage, setSaveMessage] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    clearErrors,
+    formState: { errors, isDirty, isSubmitting },
+  } = useForm<BusinessDetails>({
+    resolver: zodResolver(businessDetailsSchema),
+    defaultValues: initialDetails,
+  });
 
-  function updateField(field: keyof BusinessDetails, value: string) {
-    setDetails((current) => ({ ...current, [field]: value }));
-    setHasChanges(true);
-    setSaveMessage("");
-  }
+  const onSubmit: SubmitHandler<BusinessDetails> = async (data) => {
+    clearErrors("root");
+    setSaved(false);
+
+    try {
+      const result = await saveBusinessDetails(data);
+      if (result.error) {
+        setError("root", { message: result.error });
+        return;
+      }
+
+      reset(data);
+      setSaved(true);
+    } catch {
+      setError("root", {
+        message: "Could not save profile details. Please try again.",
+      });
+    }
+  };
 
   return (
     <main className="min-h-screen bg-[var(--paper)] px-5 pb-32 text-[var(--ink)]">
@@ -38,23 +69,10 @@ export function BusinessDetailsForm({
 
       <div className="mx-auto max-w-xl">
         <form
-          onSubmit={async (event) => {
-            event.preventDefault();
-            setSaving(true);
-            setSaveMessage("");
-            try {
-              const result = await saveBusinessDetails(details);
-              if (result.error) {
-                setSaveMessage(result.error);
-                return;
-              }
-              setHasChanges(false);
-              setSaveMessage("Saved.");
-            } catch {
-              setSaveMessage("Could not save profile details.");
-            } finally {
-              setSaving(false);
-            }
+          onSubmit={handleSubmit(onSubmit)}
+          onChange={() => {
+            clearErrors("root");
+            setSaved(false);
           }}
         >
           <section className="border-t border-[var(--forest)]/30 py-6">
@@ -65,9 +83,29 @@ export function BusinessDetailsForm({
               <h2 className="text-md font-extrabold">Your details</h2>
             </div>
             <div className="space-y-4">
-              <DetailField id="full-name" label="Full name" value={details.fullName} onChange={(value) => updateField("fullName", value)} />
-              <DetailField id="email" label="Email address" type="email" value={details.email} onChange={(value) => updateField("email", value)} />
-              <DetailField id="user-phone" label="Phone number" type="tel" value={details.userPhone} onChange={(value) => updateField("userPhone", value)} />
+              <DetailField
+                id="full-name"
+                name="fullName"
+                label="Full name"
+                register={register}
+                error={errors.fullName?.message}
+              />
+              <DetailField
+                id="email"
+                name="email"
+                label="Email address"
+                type="email"
+                register={register}
+                error={errors.email?.message}
+              />
+              <DetailField
+                id="user-phone"
+                name="userPhone"
+                label="Phone number"
+                type="tel"
+                register={register}
+                error={errors.userPhone?.message}
+              />
             </div>
           </section>
 
@@ -79,20 +117,48 @@ export function BusinessDetailsForm({
               <h2 className="text-md font-extrabold">Your business</h2>
             </div>
             <div className="space-y-4">
-              <DetailField id="business-name" label="Business name" value={details.businessName} onChange={(value) => updateField("businessName", value)} />
-              <DetailField id="business-category" label="Business category" value={details.category} onChange={(value) => updateField("category", value)} />
-              <DetailField id="business-phone" label="Business phone" type="tel" value={details.businessPhone} onChange={(value) => updateField("businessPhone", value)} />
-              <DetailField id="business-address" label="Business address" value={details.address} onChange={(value) => updateField("address", value)} />
+              <DetailField
+                id="business-name"
+                name="businessName"
+                label="Business name"
+                register={register}
+                error={errors.businessName?.message}
+              />
+              <DetailField
+                id="business-category"
+                name="category"
+                label="Business category"
+                register={register}
+                error={errors.category?.message}
+              />
+              <DetailField
+                id="business-phone"
+                name="businessPhone"
+                label="Business phone"
+                type="tel"
+                register={register}
+                error={errors.businessPhone?.message}
+              />
+              <DetailField
+                id="business-address"
+                name="address"
+                label="Business address"
+                register={register}
+                error={errors.address?.message}
+              />
             </div>
           </section>
 
           <div className="border-t border-[var(--line)] pt-5">
-            <button type="submit" disabled={!hasChanges || saving} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest)] px-4 text-sm font-bold text-[var(--paper)] disabled:bg-[var(--line)] disabled:text-[var(--muted)]">
+            <button type="submit" disabled={!isDirty || isSubmitting} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--forest)] px-4 text-sm font-bold text-[var(--paper)] disabled:bg-[var(--line)] disabled:text-[var(--muted)]">
               <LuSave className="size-4" aria-hidden="true" />
-              {saving ? "Saving..." : "Save changes"}
+              {isSubmitting ? "Saving..." : "Save changes"}
             </button>
-            <p aria-live="polite" className="mt-2 text-center text-sm text-[var(--muted)]">
-              {saveMessage}
+            <p
+              aria-live="polite"
+              className={`mt-2 text-center text-sm ${errors.root ? "text-red-500" : "text-[var(--muted)]"}`}
+            >
+              {errors.root?.message ?? (saved ? "Saved." : "")}
             </p>
           </div>
         </form>
@@ -104,20 +170,34 @@ export function BusinessDetailsForm({
 function DetailField({
   id,
   label,
-  value,
-  onChange,
+  name,
+  register,
+  error,
   type = "text",
 }: {
   id: string;
   label: string;
-  value: string;
-  onChange: (value: string) => void;
+  name: keyof BusinessDetails;
+  register: UseFormRegister<BusinessDetails>;
+  error?: string;
   type?: "text" | "email" | "tel";
 }) {
   return (
     <label htmlFor={id} className="block">
       <span className="mb-1.5 block text-xs font-semibold text-[#647362]">{label}</span>
-      <input id={id} name={id} type={type} value={value} onChange={(event) => onChange(event.target.value)} className="min-h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-sm font-semibold text-[var(--ink)] outline-none" />
+      <input
+        id={id}
+        type={type}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        {...register(name)}
+        className="min-h-11 w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-sm font-semibold text-[var(--ink)] outline-none"
+      />
+      {error && (
+        <span id={`${id}-error`} className="mt-1 block text-xs text-red-500">
+          {error}
+        </span>
+      )}
     </label>
   );
 }
