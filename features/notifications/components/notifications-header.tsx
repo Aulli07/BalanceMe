@@ -1,6 +1,7 @@
 "use client";
 
 import { LuArrowLeft, LuSearch } from "react-icons/lu";
+import Link from "next/link";
 
 
 export function NotificationsHeader({ 
@@ -13,12 +14,13 @@ export function NotificationsHeader({
   return (
     <header className="sticky top-0 z-10 bg-[var(--paper)]/95 px-5 pt-6 backdrop-blur-sm">
       <div className="flex items-center gap-3">
-        <button
-          onClick={() => window.history.back()}
+        <Link
+          href="/dashboard"
+          aria-label="Back to dashboard"
           className="grid size-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--forest)] shadow-sm"
         >
           <LuArrowLeft className="size-4" aria-hidden="true" />
-        </button>
+        </Link>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--forest-dark)]">
           Notifications
         </h1>
