@@ -5,9 +5,24 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import type { BusinessDetails } from "../types/business-details";
+import {
+  businessDetailsSchema,
+  type BusinessDetails,
+} from "../types/business-details";
+
+
 
 export async function saveBusinessDetails(details: BusinessDetails) {
+  const parsedDetails = businessDetailsSchema.safeParse(details);
+  if (!parsedDetails.success) {
+    return {
+      error:
+        parsedDetails.error.issues[0]?.message ??
+        "Enter valid profile details.",
+    };
+  }
+  const validDetails = parsedDetails.data;
+
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Please sign in." };
 
@@ -17,22 +32,23 @@ export async function saveBusinessDetails(details: BusinessDetails) {
   });
   if (!business) return { error: "Business not found." };
 
+  // Why are we placing it in a prism atransaction curly brace
   await prisma.$transaction([
     prisma.user.update({
       where: { id: session.user.id },
       data: {
-        name: details.fullName.trim(),
-        email: details.email.trim(),
-        phoneNo: details.userPhone.trim(),
+        name: validDetails.fullName,
+        email: validDetails.email,
+        phoneNo: validDetails.userPhone,
       },
     }),
     prisma.business.update({
       where: { id: business.id },
       data: {
-        name: details.businessName.trim(),
-        category: details.category.trim(),
-        phone: details.businessPhone.trim() || null,
-        address: details.address.trim() || null,
+        name: validDetails.businessName,
+        category: validDetails.category,
+        phone: validDetails.businessPhone || null,
+        address: validDetails.address || null,
       },
     }),
   ]);
