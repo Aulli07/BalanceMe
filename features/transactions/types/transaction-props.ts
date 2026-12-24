@@ -8,7 +8,8 @@ import { filters } from "../data/txn-stuff";
 export type PaymentTransactionUiProps = {
   transaction: RepaymentTransaction;
   amountPaid: number;
-  allocations: RepaymentAllocation[]
+  allocations: RepaymentAllocation[];
+  customerName: string;
 };
 
 
@@ -17,6 +18,7 @@ export type SaleTransactionUiProps = {
   productPrice: number;
   amountPaid: number;
   balance: number;
+  customerName: string;
 };
 
 export type TransactionSummaryProps = {

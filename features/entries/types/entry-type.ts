@@ -1,6 +1,8 @@
 import type { Customer, SaleTransaction } from "@/shared/types/domain";
 
 export type FormType = {
+  initialCustomers: Customer[];
+  initialPurchases: SaleTransaction[];
   productPrice: string;
   setProductPrice: React.Dispatch<React.SetStateAction<string>>;
   amountPaid: string;
@@ -33,6 +35,8 @@ export type FormType = {
 export type EntryFormOptions = {
   initialCustomer?: Customer;
   initialEntryType?: 0 | 1 | 2;
+  initialCustomers?: Customer[];
+  initialPurchases?: SaleTransaction[];
 };
 
 export type CanContinueEntryOptions = {
