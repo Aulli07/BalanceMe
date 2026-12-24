@@ -3,14 +3,19 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
-import { validateCustomerInput } from "../selectors/add-customer";
-import type { AddCustomerInput } from "../types/customer-detail";
+import { customerInputSchema, type AddCustomerInput } from "../types/customer-input";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
 export async function createCustomerAction(input: AddCustomerInput) {
-  const validationError = validateCustomerInput(input);
-  if (validationError) return { error: validationError };
+  const parsedInput = customerInputSchema.safeParse(input);
+  if (!parsedInput.success) {
+    return {
+      error:
+        parsedInput.error.issues[0]?.message ?? "Enter valid customer details.",
+    };
+  }
+  const customerInput = parsedInput.data;
 
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Please sign in to add a customer." };
@@ -22,7 +27,7 @@ export async function createCustomerAction(input: AddCustomerInput) {
   });
   if (!business) return { error: "Set up a business before adding customers." };
 
-  const name = input.name.trim();
+  const name = customerInput.name;
   const duplicate = await prisma.customer.findFirst({
     where: {
       businessId: business.id,
@@ -36,8 +41,8 @@ export async function createCustomerAction(input: AddCustomerInput) {
     data: {
       businessId: business.id,
       name,
-      phone: input.phone.trim() || null,
-      email: input.email.trim() || null,
+      phone: customerInput.phone || null,
+      email: customerInput.email || null,
     },
   });
 
