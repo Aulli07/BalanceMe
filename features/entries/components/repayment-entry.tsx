@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { LuCheck, LuChevronDown } from "react-icons/lu";
-import { mockSaleTransactions } from "@/shared/data/domain-mock-data";
 import { getOwedDetailsOfTransaction } from "@/shared/selectors/txn-owe-getters";
 import type { SaleTransaction } from "@/shared/types/domain";
 import { FormType } from "../types/entry-type";
@@ -14,6 +13,7 @@ import { isWithinMaxAmountDigits } from "../utils/amount-input";
 export function RepaymentEntry({ form }: { form: FormType }) {
   const [open, setOpen] = useState(false);
   const {
+    initialPurchases,
     customer,
     amountRepaid,
     setAmountRepaid,
@@ -24,7 +24,7 @@ export function RepaymentEntry({ form }: { form: FormType }) {
   const currentSelectedPurchases = selectedPurchases.filter(
     (purchase) => purchase.customerId === customer?.id,
   );
-  const purchases = mockSaleTransactions.filter(
+  const purchases = initialPurchases.filter(
     (purchase) =>
       purchase.customerId === customer?.id &&
       getOwedDetailsOfTransaction(purchase).outstandingAmount > 0,
@@ -60,6 +60,10 @@ export function RepaymentEntry({ form }: { form: FormType }) {
               type="number"
               min="0"
               value={amountRepaid}
+              aria-invalid={Boolean(form.errors.amountRepaid)}
+              aria-describedby={
+                form.errors.amountRepaid ? "entry-amount-repaid-error" : undefined
+              }
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => {
                 const value = event.target.value;
@@ -68,6 +72,15 @@ export function RepaymentEntry({ form }: { form: FormType }) {
               className="w-40 appearance-none bg-transparent text-right text-[28px] font-extrabold leading-none tracking-tight text-[var(--forest)] outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           </label>
+          {form.errors.amountRepaid?.message && (
+            <p
+              id="entry-amount-repaid-error"
+              role="alert"
+              className="mt-2 text-right text-xs font-semibold text-[#a43826]"
+            >
+              {form.errors.amountRepaid.message}
+            </p>
+          )}
         </div>
       </div>
 
@@ -97,6 +110,11 @@ export function RepaymentEntry({ form }: { form: FormType }) {
             aria-hidden="true"
           />
         </button>
+        {form.errors.selectedPurchases?.message && (
+          <p role="alert" className="text-xs font-semibold text-[#a43826]">
+            {form.errors.selectedPurchases.message}
+          </p>
+        )}
       </div>
 
       <p

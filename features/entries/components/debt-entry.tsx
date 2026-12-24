@@ -15,11 +15,6 @@ export function DebtEntry({ form }: { form: FormType }) {
   const purchasePrice = Number(productPrice || 0);
   const paid = Number(amountPaid || 0);
   const amountOwed = Math.max(purchasePrice - paid, 0);
-  const isPaidAmountInvalid =
-    Number.isFinite(purchasePrice) &&
-    Number.isFinite(paid) &&
-    purchasePrice > 0 &&
-    paid >= purchasePrice;
 
   return (
     <section className="mt-4" aria-labelledby="entry-amount-heading">
@@ -44,6 +39,10 @@ export function DebtEntry({ form }: { form: FormType }) {
               id="entry-product-price"
               type="number"
               value={productPrice}
+              aria-invalid={Boolean(form.errors.productPrice)}
+              aria-describedby={
+                form.errors.productPrice ? "entry-product-price-error" : undefined
+              }
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => {
                 const value = event.target.value;
@@ -52,6 +51,15 @@ export function DebtEntry({ form }: { form: FormType }) {
               className="w-40 appearance-none bg-transparent text-right text-[28px] font-extrabold leading-none tracking-tight text-[var(--forest)] outline-none placeholder:text-[#9aab9e] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           </label>
+          {form.errors.productPrice?.message && (
+            <p
+              id="entry-product-price-error"
+              role="alert"
+              className="mt-2 text-right text-xs font-semibold text-[#a43826]"
+            >
+              {form.errors.productPrice.message}
+            </p>
+          )}
 
           <label
             className="flex items-center justify-between gap-4 pt-3"
@@ -64,9 +72,9 @@ export function DebtEntry({ form }: { form: FormType }) {
               id="entry-amount-paid"
               type="number"
               value={amountPaid}
-              aria-invalid={isPaidAmountInvalid}
+              aria-invalid={Boolean(form.errors.amountPaid)}
               aria-describedby={
-                isPaidAmountInvalid ? "entry-amount-paid-error" : undefined
+                form.errors.amountPaid ? "entry-amount-paid-error" : undefined
               }
               onFocus={(event) => event.currentTarget.select()}
               onChange={(event) => {
@@ -76,18 +84,17 @@ export function DebtEntry({ form }: { form: FormType }) {
               className="w-40 appearance-none bg-transparent text-right text-[28px] font-extrabold leading-none tracking-tight text-[var(--forest)] outline-none placeholder:text-[#9aab9e] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           </label>
+          {form.errors.amountPaid?.message && (
+            <p
+              id="entry-amount-paid-error"
+              role="alert"
+              className="mt-2 text-right text-xs font-semibold text-[#a43826]"
+            >
+              {form.errors.amountPaid.message}
+            </p>
+          )}
         </div>
       </div>
-
-       {isPaidAmountInvalid && (
-          <p
-            id="entry-amount-paid-error"
-            role="alert"
-            className="mt-2 text-right text-xs font-semibold text-[#a43826]"
-          >
-            Amount paid must be less than the product price.
-          </p>
-        )}
        
       <p
         id="entry-amount-heading"
