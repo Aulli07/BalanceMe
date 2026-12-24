@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { mockBusinesses } from "@/shared/data/domain-mock-data";
-import { getOwingCustomers } from "../selectors/get-owing-customers";
 import type {
   CustomerMessageState,
   OwingCustomer,
@@ -24,12 +22,14 @@ export function getReminderTemplate(
 
 
 
-export function useOwingCustomers() {
-  const businessName = mockBusinesses[0]?.name ?? "your business";
-  const [customers, setCustomers] = useState(getOwingCustomers);
+export function useOwingCustomers(
+  initialCustomers: OwingCustomer[] = [],
+  businessName = "your business",
+) {
+  const [customers, setCustomers] = useState(initialCustomers);
   const [messages, setMessages] = useState<CustomerMessageState>(() =>
     Object.fromEntries(
-      getOwingCustomers().map((customer) => [
+      initialCustomers.map((customer) => [
         customer.id,
         {
           channel: defaultChannel(customer),
