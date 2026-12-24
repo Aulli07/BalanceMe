@@ -1,4 +1,4 @@
-import type { Transaction } from "@/shared/types/domain";
+import type { TransactionData } from "../types/txn-data-types";
 import { getPaymentDetails, getSaleDetails } from "../selectors/get-sale-details";
 
 import { PaymentTransactionUi } from "../ui/payment-transaction-ui";
@@ -9,32 +9,51 @@ import { SaleRepaymentTransactionUi } from "../ui/sale-repayment-transaction-ui"
 
 export function TransactionDetailsOverview({
   transaction,
-}: {transaction: Transaction}) {
+}: {transaction: TransactionData}) {
 
   if (transaction.type === "sale_repayment") {
-    return <SaleRepaymentTransactionUi transaction={transaction} />;
+    const mappedTransaction = {
+      ...transaction,
+      note: transaction.note ?? undefined,
+    };
+    return (
+      <SaleRepaymentTransactionUi
+        transaction={mappedTransaction}
+        customerName={transaction.customer.name}
+      />
+    );
   }
   
   if (transaction.type === "repayment") {
-    const { amountReceived, allocations } = getPaymentDetails(transaction);
+    const mappedTransaction = {
+      ...transaction,
+      note: transaction.note ?? undefined,
+    };
+    const { amountReceived, allocations } = getPaymentDetails(mappedTransaction);
 
     return (
       <PaymentTransactionUi
-        transaction={transaction}
+        transaction={mappedTransaction}
         amountPaid={amountReceived}
         allocations={allocations}
+        customerName={transaction.customer.name}
       />
     );
   }
 
-  const { productPrice, amountPaid, balance } = getSaleDetails(transaction);
+  const mappedTransaction = {
+    ...transaction,
+    note: transaction.note ?? undefined,
+  };
+  const { productPrice, amountPaid, balance } = getSaleDetails(mappedTransaction);
 
   return (
     <SaleTransactionUi 
-      transaction={transaction} 
+      transaction={mappedTransaction} 
       productPrice={productPrice}
       amountPaid={amountPaid}
       balance={balance}
+      customerName={transaction.customer.name}
    />
   )
 }
