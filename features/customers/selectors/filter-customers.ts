@@ -1,10 +1,10 @@
-import type { CustomerListItem } from "../types/customer-list";
 import { customerFilters } from "../data/customers";
+import type { CustomerListItem } from "../types/customer-list";
 
 export function filterCustomers(
-  activeFilter: (typeof customerFilters)[number],
   customers: CustomerListItem[],
-) {
+  activeFilter: (typeof customerFilters)[number],
+): CustomerListItem[] {
   switch (activeFilter) {
     case "All":
       return customers;
@@ -20,11 +20,13 @@ export function filterCustomers(
       return customers.filter((customer) => customer.owedAmount > 0);
     case "Highest":
       return [...customers].sort(
-        (first, second) => second.saleCount - first.saleCount,
+        (first, second) =>
+          second.saleCount - first.saleCount,
       );
     case "Lowest":
       return [...customers].sort(
-        (first, second) => first.saleCount - second.saleCount,
+        (first, second) =>
+          first.saleCount - second.saleCount,
       );
     default:
       return customers;
