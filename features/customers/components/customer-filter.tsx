@@ -11,7 +11,7 @@ export function CustomerFilter({
     <div
       className="mt-3 flex items-center overflow-x-auto gap-2"
       role="group"
-      aria-label="Filter notifications"
+      aria-label="Filter customers"
     >
       {customerFilters.map((filter) => {
         const isActive = activeFilter === filter;
@@ -21,9 +21,7 @@ export function CustomerFilter({
             key={filter}
             type="button"
             aria-pressed={isActive}
-            onClick={() => {
-              onFilterChange(filter);
-            }}
+            onClick={() => onFilterChange(filter)}
             className={`px-3.5 py-1 rounded-full text-[13px] font-bold transition ${
               isActive
                 ? "bg-[var(--forest)] text-[var(--surface)] shadow-sm shadow-[var(--forest)]/20"

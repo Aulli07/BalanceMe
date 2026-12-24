@@ -23,14 +23,14 @@ export function CustomersScreen({
     useState<(typeof customerFilters)[number]>("All");
   const [addOpen, setAddOpen] = useState(false);
   const normalizedQuery = query.trim().toLowerCase();
-  const visibleCustomers = filterCustomers(activeFilter, customers).filter(
+  const visibleCustomers = filterCustomers(customers, activeFilter).filter(
     (customer) => customer.name.toLowerCase().includes(normalizedQuery),
   );
 
   return (
     <main className="mt-5 mb-17 bg-[var(--paper)] px-5 text-[var(--ink)]">
       <CustomerHeader onAddCustomer={() => setAddOpen(true)} />
-      <CustomerInput onSearch={setQuery} />
+      <CustomerInput value={query} onChange={setQuery} />
       <CustomerFilter
         activeFilter={activeFilter}
         onFilterChange={setActiveFilter}
