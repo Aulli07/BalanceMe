@@ -50,8 +50,3 @@ export interface AddCustomerSheetProps {
   onCustomerAdded: () => void;
 }
 
-export interface AddCustomerInput {
-  name: string;
-  phone: string;
-  email: string;
-}
