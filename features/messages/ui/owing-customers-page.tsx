@@ -76,7 +76,7 @@ export function OwingCustomersPage() {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={() => router.push("/profile")}
             aria-label="Back to profile"
             className="grid size-10 place-items-center rounded-2xl bg-[var(--surface)] text-[var(--forest)] shadow-sm active:scale-95"
           >
