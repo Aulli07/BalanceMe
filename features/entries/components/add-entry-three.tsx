@@ -1,16 +1,13 @@
 "use client";
 
-import { Dispatch, SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { LuCheck } from "react-icons/lu";
 
 export function AddEntryThree({
   setStep,
 }: {
-  setStep: Dispatch<SetStateAction<1 | 2 | 3>> | undefined;
+  setStep: (step: 1 | 2 | 3) => void;
 }) {
-  
-  if (setStep === undefined) return null;
   const router = useRouter();
 
   return (
