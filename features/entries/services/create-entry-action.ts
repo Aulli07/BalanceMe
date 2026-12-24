@@ -5,18 +5,23 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import {
+  createEntrySchema,
+  type RepaymentEntryInput,
+  type SaleEntryInput,
+  type SaleRepaymentEntryInput,
+} from "../types/create-entry-schema";
 
-export type CreateEntryInput = {
-  customerId: string;
-  mode: "sale" | "repayment" | "sale_repayment";
-  description?: string;
-  productPrice?: number;
-  amountPaid?: number;
-  amountRepaid?: number;
-  selectedSaleIds?: string[];
-};
+export async function createEntryAction(input: unknown) {
+  const parsedInput = createEntrySchema.safeParse(input);
+  if (!parsedInput.success) {
+    return {
+      error:
+        parsedInput.error.issues[0]?.message ?? "Enter valid entry details.",
+    };
+  }
+  const entry = parsedInput.data;
 
-export async function createEntryAction(input: CreateEntryInput) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Please sign in to add an entry." };
 
@@ -28,48 +33,28 @@ export async function createEntryAction(input: CreateEntryInput) {
   
   if (!business) return { error: "Set up a business before adding entries." };
 
-  if (!input.customerId) return { error: "Select a customer." };
-
   const customer = await prisma.customer.findFirst({
-    where: { id: input.customerId, businessId: business.id },
+    where: { id: entry.customerId, businessId: business.id },
     select: { id: true },
   });
   if (!customer) return { error: "This customer does not belong to your business." };
 
-  if (input.mode === "sale") {
-    return createSale(business.id, customer.id, input);
+  if (entry.mode === "sale") {
+    return createSale(business.id, customer.id, entry);
   }
 
-  if (input.mode === "repayment") {
-    return createRepayment(business.id, customer.id, input);
+  if (entry.mode === "repayment") {
+    return createRepayment(business.id, customer.id, entry);
   }
 
-  return createSaleRepayment(business.id, customer.id, input);
+  return createSaleRepayment(business.id, customer.id, entry);
 }
 
 async function createSale(
   businessId: string,
   customerId: string,
-  input: CreateEntryInput,
+  input: SaleEntryInput,
 ) {
-  const description = input.description?.trim();
-  const productPrice = Number(input.productPrice);
-  const amountPaid = Number(input.amountPaid ?? 0);
-
-  if (!description) return { error: "Add a description for this sale." };
-  if (/^\d+$/.test(description)) {
-    return { error: "Description cannot contain only numbers." };
-  }
-  if (!Number.isFinite(productPrice) || productPrice <= 0) {
-    return { error: "Enter a valid product price greater than zero." };
-  }
-  if (!Number.isFinite(amountPaid) || amountPaid < 0) {
-    return { error: "Amount paid must be zero or more." };
-  }
-  if (amountPaid >= productPrice) {
-    return { error: "Amount paid must be less than the product price." };
-  }
-
   await prisma.transaction.create({
     data: {
       businessId,
@@ -77,9 +62,9 @@ async function createSale(
       type: "sale",
       sale: {
         create: {
-          description,
-          productPrice: productPrice.toFixed(2),
-          amountPaid: amountPaid.toFixed(2),
+          description: input.description,
+          productPrice: input.productPrice.toFixed(2),
+          amountPaid: input.amountPaid.toFixed(2),
         },
       },
     },
@@ -92,18 +77,13 @@ async function createSale(
 async function createRepayment(
   businessId: string,
   customerId: string,
-  input: CreateEntryInput,
+  input: RepaymentEntryInput,
 ) {
-  const amountRepaid = Number(input.amountRepaid);
-  if (!Number.isFinite(amountRepaid) || amountRepaid <= 0) {
-    return { error: "Enter a repayment amount greater than zero." };
-  }
-
   const result = await getAllocations(
     businessId,
     customerId,
     input.selectedSaleIds,
-    amountRepaid,
+    input.amountRepaid,
   );
   if ("error" in result) return result;
 
@@ -112,7 +92,7 @@ async function createRepayment(
       businessId,
       customerId,
       type: "repayment",
-      amountReceived: amountRepaid.toFixed(2),
+      amountReceived: input.amountRepaid.toFixed(2),
       allocations: {
         create: result.allocations,
       },
@@ -126,35 +106,13 @@ async function createRepayment(
 async function createSaleRepayment(
   businessId: string,
   customerId: string,
-  input: CreateEntryInput,
+  input: SaleRepaymentEntryInput,
 ) {
-  const description = input.description?.trim();
-  const productPrice = Number(input.productPrice);
-  const amountPaid = Number(input.amountPaid ?? 0);
-  const amountRepaid = Number(input.amountRepaid);
-
-  if (!description) return { error: "Add a description for this sale." };
-  if (/^\d+$/.test(description)) {
-    return { error: "Description cannot contain only numbers." };
-  }
-  if (!Number.isFinite(productPrice) || productPrice <= 0) {
-    return { error: "Enter a valid product price greater than zero." };
-  }
-  if (!Number.isFinite(amountPaid) || amountPaid < 0) {
-    return { error: "Amount paid must be zero or more." };
-  }
-  if (amountPaid >= productPrice) {
-    return { error: "Amount paid must be less than the product price." };
-  }
-  if (!Number.isFinite(amountRepaid) || amountRepaid <= 0) {
-    return { error: "Enter a repayment amount greater than zero." };
-  }
-
   const result = await getAllocations(
     businessId,
     customerId,
     input.selectedSaleIds,
-    amountRepaid,
+    input.amountRepaid,
   );
   if ("error" in result) return result;
 
@@ -163,12 +121,12 @@ async function createSaleRepayment(
       businessId,
       customerId,
       type: "sale_repayment",
-      amountReceived: (amountPaid + amountRepaid).toFixed(2),
+      amountReceived: (input.amountPaid + input.amountRepaid).toFixed(2),
       sale: {
         create: {
-          description,
-          productPrice: productPrice.toFixed(2),
-          amountPaid: amountPaid.toFixed(2),
+          description: input.description,
+          productPrice: input.productPrice.toFixed(2),
+          amountPaid: input.amountPaid.toFixed(2),
         },
       },
       allocations: {
@@ -184,13 +142,10 @@ async function createSaleRepayment(
 async function getAllocations(
   businessId: string,
   customerId: string,
-  selectedSaleIds: string[] | undefined,
+  selectedSaleIds: string[],
   amountRepaid: number,
 ) {
-  const saleIds = [...new Set(selectedSaleIds ?? [])];
-  if (saleIds.length === 0) {
-    return { error: "Select at least one outstanding purchase to repay." };
-  }
+  const saleIds = [...new Set(selectedSaleIds)];
 
   const sales = await prisma.transaction.findMany({
     where: {
