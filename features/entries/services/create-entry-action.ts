@@ -13,6 +13,7 @@ import {
 } from "../types/create-entry-schema";
 
 export async function createEntryAction(input: unknown) {
+  console.log("createEntryAction called with input:", input);
   const parsedInput = createEntrySchema.safeParse(input);
   if (!parsedInput.success) {
     return {
