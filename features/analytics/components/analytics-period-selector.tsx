@@ -4,7 +4,10 @@ import type {
   AnalyticsPeriod,
   AnalyticsSelection,
 } from "../data/analytics-data";
-import type { TransactionMonth } from "@/features/transactions/data/txn-stuff";
+import {
+  formatTransactionMonth,
+  type TransactionMonth,
+} from "@/features/transactions/data/txn-stuff";
 
 type AnalyticsPeriodSelectorProps = {
   periods: readonly { id: AnalyticsPeriod; label: string }[];
@@ -20,8 +23,12 @@ export function AnalyticsPeriodSelector({
   months,
 }: AnalyticsPeriodSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const selectedMonth = months.find((month) => month === selectedPeriod);
   const selectedLabel =
-    periods.find((item) => item.id === selectedPeriod)?.label ?? selectedPeriod;
+    periods.find((item) => item.id === selectedPeriod)?.label ??
+    (selectedMonth
+      ? formatTransactionMonth(selectedMonth)
+      : selectedPeriod);
 
   function selectPeriod(period: AnalyticsSelection) {
     onPeriodChange(period);
@@ -53,7 +60,7 @@ export function AnalyticsPeriodSelector({
           {isOpen && (
             <div
               id="analytics-date-menu"
-              className="fixed left-1/2 top-28 z-30 grid w-[min(21rem,calc(100vw-2.5rem))] -translate-x-1/2 grid-cols-4 gap-1.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 shadow-lg"
+              className="fixed left-1/2 top-28 z-30 grid max-h-[70vh] w-[min(21rem,calc(100vw-2.5rem))] -translate-x-1/2 grid-cols-4 gap-1.5 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 shadow-lg"
               role="group"
               aria-label="Choose analytics period or month"
             >
@@ -93,7 +100,7 @@ export function AnalyticsPeriodSelector({
                       : "text-[var(--muted)] hover:bg-[var(--paper)]"
                   }`}
                 >
-                  {month}
+                  {formatTransactionMonth(month)}
                 </button>
               ))}
             </div>

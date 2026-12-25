@@ -10,10 +10,14 @@ import { MoneyTrend } from "./money-trend";
 import { getAnalyticsData } from "../selectors/get-analytics-data";
 import { handleExport } from "../selectors/handle-export";
 import { ANALYTICS_PERIODS, type AnalyticsPeriod, type AnalyticsSelection } from "../data/analytics-data";
-import { months } from "@/features/transactions/data/txn-stuff";
+import { getTransactionMonths } from "@/features/transactions/data/txn-stuff";
 
 export function AnalyticsScreen({ transactions }: { transactions: TransactionData[] }) {
   const [selection, setSelection] = useState<AnalyticsSelection>("TODAY");
+  const months = useMemo(
+    () => getTransactionMonths(transactions),
+    [transactions],
+  );
   const isDayPeriod = (value: AnalyticsSelection): value is AnalyticsPeriod =>
     ANALYTICS_PERIODS.some((period) => period.id === value);
   const analytics = useMemo(
