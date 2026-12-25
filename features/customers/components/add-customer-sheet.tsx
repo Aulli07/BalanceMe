@@ -2,9 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
-import { LuX, LuUser, LuPhone, LuMail, LuImagePlus } from "react-icons/lu";
+import { LuX, LuUser, LuPhone, LuMail } from "react-icons/lu";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { createCustomerAction } from "../services/create-customer-action";
 import type { AddCustomerSheetProps } from "../types/customer-detail";
 import {
@@ -12,6 +12,7 @@ import {
   type AddCustomerInput,
 } from "../types/customer-input";
 import { FormField } from "../ui/form-field";
+import { getInitialsOfName } from "@/shared/utils/get-initials";
 
 export function AddCustomerSheet({
   open,
@@ -19,6 +20,7 @@ export function AddCustomerSheet({
   onCustomerAdded,
 }: AddCustomerSheetProps) {
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -29,6 +31,7 @@ export function AddCustomerSheet({
     resolver: zodResolver(customerInputSchema),
     defaultValues: { name: "", phone: "", email: "" },
   });
+  const customerName = useWatch({ control, name: "name" });
 
   if (typeof document === "undefined") return null;
 
@@ -64,7 +67,7 @@ export function AddCustomerSheet({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end bg-black/40"
+          className="fixed inset-0 z-50 flex items-end bg-[var(--scrim)]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -80,7 +83,7 @@ export function AddCustomerSheet({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drag handle */}
-            <div className="mx-auto mb-7 h-1.5 w-16 rounded-full bg-[#dce4d5]" />
+            <div className="mx-auto mb-7 h-1.5 w-16 rounded-full bg-[var(--line)]" />
 
             {/* Title row */}
             <div className="flex items-center justify-between gap-4">
@@ -91,7 +94,7 @@ export function AddCustomerSheet({
                 type="button"
                 aria-label="Close"
                 onClick={handleClose}
-                className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#f0f3eb] text-[#56705d]"
+                className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--subtle-surface)] text-[var(--forest)] transition-colors hover:bg-[var(--line)]"
               >
                 <LuX className="size-5" />
               </button>
@@ -135,22 +138,25 @@ export function AddCustomerSheet({
                 type="email"
               />
 
-              {/* Avatar placeholder */}
-              <div className="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--line)] px-4 py-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#f0f3eb] text-[#56705d]">
-                  <LuImagePlus className="size-[18px]" />
+              <div className="flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--subtle-surface)] px-4 py-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-sm font-extrabold text-[var(--forest)]">
+                  {customerName.trim() ? (
+                    getInitialsOfName(customerName)
+                  ) : (
+                    <LuUser className="size-[18px]" aria-hidden="true" />
+                  )}
                 </span>
                 <div>
                   <p className="text-sm font-semibold text-[var(--ink)]">
-                    Customer photo
+                    Customer avatar
                   </p>
                   <p className="text-[11px] text-[var(--muted)]">
-                    Optional · tap to upload
+                    Initials will appear when no photo is available
                   </p>
                 </div>
               </div>
               {errors.root?.message && (
-                <p role="alert" className="text-sm font-medium text-red-500">
+                <p role="alert" className="text-sm font-medium text-[var(--cancel-red)]">
                   {errors.root.message}
                 </p>
               )}
@@ -158,7 +164,7 @@ export function AddCustomerSheet({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-2 w-full rounded-full bg-[var(--forest)] py-3.5 text-base font-bold text-white transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-50"
+                className="mt-2 w-full rounded-full bg-[var(--forest)] py-3.5 text-base font-bold text-[var(--forest-contrast)] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-50"
               >
                 {isSubmitting ? "Adding…" : "Add customer"}
               </button>
