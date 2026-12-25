@@ -7,9 +7,15 @@ import { TransactionHero } from "./transaction-hero";
 
 export function SaleRepaymentTransactionUi({
   transaction,
+  productPrice,
+  amountPaid,
+  balance,
   customerName,
 }: {
   transaction: SaleRepaymentTransaction;
+  productPrice: number;
+  amountPaid: number;
+  balance: number;
   customerName: string;
 }) {
   return (
@@ -20,8 +26,9 @@ export function SaleRepaymentTransactionUi({
         amount={transaction.amountReceived}
       />
       <SaleAmounts
-        productPrice={transaction.sale.productPrice}
-        amountPaid={transaction.sale.amountPaid}
+        productPrice={productPrice}
+        amountPaid={amountPaid}
+        balance={balance}
         tag="sale"
       />
       <SaleDetails transaction={transaction} customerName={customerName} />
