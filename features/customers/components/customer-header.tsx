@@ -13,7 +13,7 @@ export function CustomerHeader({ onAddCustomer }: CustomerHeaderProps) {
       <button
         type="button"
         onClick={onAddCustomer}
-        className="flex items-center gap-1.5 rounded-full bg-[var(--forest)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 active:opacity-80"
+        className="flex items-center gap-1.5 rounded-full bg-[var(--forest)] px-4 py-2 text-sm font-semibold text-[var(--forest-contrast)] transition-opacity hover:opacity-90 active:opacity-80"
       >
         Add 
         <LuPlus className="size-4 font-bold" />

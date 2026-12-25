@@ -12,7 +12,7 @@ export function CustomerHero({ customer }: { customer: Customer }) {
   }).format(new Date(customer.createdAt));
 
   return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-[var(--forest)] px-5 py-6 text-white shadow-sm">
+    <section className="relative overflow-hidden rounded-[2rem] bg-[var(--forest)] px-5 py-6 text-[var(--forest-contrast)] shadow-sm">
       <div className="absolute -right-12 -top-12 size-44 rounded-full border-[18px] border-[var(--lime)]/10" />
       <div className="relative">
         <div className="flex items-start gap-4">
@@ -22,10 +22,10 @@ export function CustomerHero({ customer }: { customer: Customer }) {
               alt={customer.name}
               width={96}
               height={96}
-              className="size-20 shrink-0 rounded-2xl border-2 border-white/20 object-cover"
+              className="size-20 shrink-0 rounded-2xl border-2 border-[var(--forest-contrast)]/20 object-cover"
             />
           ) : (
-            <div className="grid size-20 shrink-0 place-items-center rounded-2xl bg-[var(--lime)] text-xl font-extrabold text-[var(--forest-dark)]">
+            <div className="grid size-20 shrink-0 place-items-center rounded-2xl bg-[var(--lime)] text-xl font-extrabold text-[var(--ink)]">
               {getInitialsOfName(customer.name)}
             </div>
           )}
@@ -36,12 +36,12 @@ export function CustomerHero({ customer }: { customer: Customer }) {
                 {customer.name}
               </h1>
               {customer.pinned && (
-                <span className="rounded-full bg-[var(--lime)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--forest-dark)]">
+                <span className="rounded-full bg-[var(--lime)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--ink)]">
                   Pinned
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm font-medium text-white/65">
+            <p className="mt-1 text-sm font-medium text-[var(--forest-contrast)]/65">
               Customer since {memberSince}
             </p>
           </div>

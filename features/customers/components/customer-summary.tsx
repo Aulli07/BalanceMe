@@ -26,7 +26,7 @@ export function CustomerSummary({
         <Link
           href={`/customers/${customer.id}`}
           key={customer.id}
-          className="flex w-full items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-left shadow-xs transition-colors active:bg-[#edf3e7]"
+          className="flex w-full items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-left shadow-xs transition-colors active:bg-[var(--subtle-surface)]"
           aria-label={`View ${customer.name}`}
         >
           {customer.avatarUrl ? (
@@ -35,10 +35,10 @@ export function CustomerSummary({
               alt=""
               width={44}
               height={44}
-              className="shrink-0 rounded-full object-cover"
+              className="size-11 shrink-0 rounded-full object-cover ring-1 ring-[var(--line)]"
             />
           ) : (
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e2ecd7] text-base font-extrabold text-[var(--forest)]">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--subtle-surface)] text-base font-extrabold text-[var(--forest)]">
               {getInitialsOfName(customer.name)}
             </span>
           )}
@@ -54,11 +54,11 @@ export function CustomerSummary({
             </span>
           </span>
           {customer.oldestOutstandingAt ? (
-            <span className="shrink-0 rounded-lg bg-[#f7e4d3] dark:bg-[var(--forest)]/10 px-2.5 py-1.5 text-right text-[11px] font-bold text-[#81502f] dark:text-[#ec8c77] dark:border dark:border-[#ec8c77]">
+            <span className="shrink-0 rounded-lg border border-[var(--cancel-red)]/30 dark:bg-[var(--bg-red)] px-2.5 py-1.5 text-right text-[11px] font-bold text-[var(--cancel-red)]">
               {getOwingAgeLabel(customer.oldestOutstandingAt)}
             </span>
           ) : (
-            <span className="shrink-0 rounded-lg bg-[#e2ecd7] px-2.5 py-1 text-right text-xs font-bold text-[var(--forest)]">
+            <span className="shrink-0 rounded-lg bg-[var(--subtle-surface)] px-2.5 py-1 text-right text-xs font-bold text-[var(--forest)]">
               Settled
             </span>
           )}
