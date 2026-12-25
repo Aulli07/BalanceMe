@@ -7,7 +7,7 @@ export function Greeting({ name }: { name: string }) {
   
   return (
     <section>
-      <h1 className="mb-3 mt-3 whitespace-nowrap text-xl font-bold leading-tight tracking-tight text-[var(--ink)]">
+      <h1 className="mb-3 mt-5 whitespace-nowrap text-xl font-bold leading-tight tracking-tight text-[var(--ink)]">
         Good {timeOfDay}, {firstName}!
       </h1>
     </section>
