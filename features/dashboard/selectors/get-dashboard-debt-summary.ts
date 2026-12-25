@@ -42,23 +42,25 @@ export function getCustomerDebtSummaries(
           phone: customer.phone,
           avatarUrl: customer.avatarUrl,
         },
-        owedAmount: 0,
-        overdueAmount: 0,
+        owedAmount: outstandingAmount,
+        overdueAmount: overdue ? outstandingAmount : 0,
         oldestOutstandingAt: createdAt,
-        hasOverdueDebt: false,
+        hasOverdueDebt: overdue,
       };
       summaries.set(customer.id, summary);
-    } else if (
-      new Date(createdAt).getTime() <
-      new Date(summary.oldestOutstandingAt).getTime()
-    ) {
-      summary.oldestOutstandingAt = createdAt;
     } else {
       summary.owedAmount += outstandingAmount;
       if (overdue) {
         summary.overdueAmount += outstandingAmount;
         summary.hasOverdueDebt = true;
       }
+    }
+
+    if (
+      new Date(createdAt).getTime() <
+      new Date(summary.oldestOutstandingAt).getTime()
+    ) {
+      summary.oldestOutstandingAt = createdAt;
     }
   }
 

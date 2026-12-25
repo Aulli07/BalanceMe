@@ -27,16 +27,16 @@ export function TotalOwed({ summary }: { summary: DashboardDebtSummary }) {
           Nobody owes you right now
         </p>
       ) : (
-        <>
-          <p className="mt-3 text-sm font-semibold text-[var(--surface)]">
+        <div className="mt-3 flex items-center justify-between text-sm font-semibold text-[var(--surface)]">
+          <p className="text-sm font-semibold text-[var(--surface)]">
             {customers.length}{" "}
             {customers.length === 1 ? "customer" : "customers"} owing
           </p>
           <p
             className={
               totalOverdueAmount > 0
-                ? "mt-2 relative flex items-center justify-end gap-1.5 text-sm font-bold text-[var(--red)]"
-                : "mt-2 text-sm font-semibold text-[var(--surface)]"
+                ? "relative flex items-center justify-end gap-1.5 text-sm font-bold text-[var(--red)]"
+                : "text-sm font-semibold text-[var(--red)]"
             }
           >
             {totalOverdueAmount > 0 && (
@@ -46,7 +46,7 @@ export function TotalOwed({ summary }: { summary: DashboardDebtSummary }) {
               ? `${formatNaira(totalOverdueAmount)} overdue`
               : "Nothing overdue"}
           </p>
-        </>
+        </div>
       )}
     </article>
   );
