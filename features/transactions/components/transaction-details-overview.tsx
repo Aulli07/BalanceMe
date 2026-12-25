@@ -12,6 +12,7 @@ export function TransactionDetailsOverview({
 }: {transaction: TransactionData}) {
 
   if (transaction.type === "sale_repayment") {
+    const { productPrice, amountPaid, balance } = getSaleDetails(transaction);
     const mappedTransaction = {
       ...transaction,
       note: transaction.note ?? undefined,
@@ -19,6 +20,9 @@ export function TransactionDetailsOverview({
     return (
       <SaleRepaymentTransactionUi
         transaction={mappedTransaction}
+        productPrice={productPrice}
+        amountPaid={amountPaid}
+        balance={balance}
         customerName={transaction.customer.name}
       />
     );
@@ -45,7 +49,7 @@ export function TransactionDetailsOverview({
     ...transaction,
     note: transaction.note ?? undefined,
   };
-  const { productPrice, amountPaid, balance } = getSaleDetails(mappedTransaction);
+  const { productPrice, amountPaid, balance } = getSaleDetails(transaction);
 
   return (
     <SaleTransactionUi 
