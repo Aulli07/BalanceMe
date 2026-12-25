@@ -1,10 +1,29 @@
-import type { RepaymentTransaction, SaleRepaymentTransaction, SaleTransaction } from "@/shared/types/domain";
+import { getOutstandingAmount } from "@/shared/selectors/get-outstanding-amount";
+import type {
+  RepaymentTransaction,
+  SaleRepaymentTransaction,
+} from "@/shared/types/domain";
+import type { TransactionData } from "../types/txn-data-types";
 
-export function getSaleDetails(transaction: SaleTransaction | SaleRepaymentTransaction) {
+type SaleTransactionData = Extract<
+  TransactionData,
+  { type: "sale" | "sale_repayment" }
+>;
+
+export function getSaleDetails(transaction: SaleTransactionData) {
+  const allocatedAmount = transaction.allocatedPayments.reduce(
+    (total, allocation) => total + allocation.debtAmountPaid,
+    0,
+  );
+
   return {
     productPrice: transaction.sale.productPrice,
     amountPaid: transaction.sale.amountPaid,
-    balance: Math.max(transaction.sale.productPrice - transaction.sale.amountPaid, 0),
+    balance: getOutstandingAmount(
+      transaction.sale.productPrice,
+      transaction.sale.amountPaid,
+      allocatedAmount,
+    ),
   };
 }
 
