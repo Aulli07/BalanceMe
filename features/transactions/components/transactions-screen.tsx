@@ -12,7 +12,6 @@ import {
   getTransactionMonths,
 } from "../data/txn-stuff";
 import { getTransactionAmounts } from "../selectors/get-transaction-amounts";
-import { handleTransactionExport } from "../selectors/handle-export";
 import { TransactionData } from "../types/txn-data-types";
 
 
@@ -25,7 +24,7 @@ export function TransactionsScreen({ data }: { data: TransactionData[] }) {
   const selectedMonth =
     months[monthIndex] ?? months[0] ?? getTransactionMonthKey(new Date());
 
-  const { allTransactions, transactions, totalPrice, totalCollected } =
+  const { transactions, totalPrice, totalCollected } =
     useMemo(
       () => getTransactionAmounts(data, activeFilter, selectedMonth),
       [data, activeFilter, selectedMonth],
@@ -33,9 +32,7 @@ export function TransactionsScreen({ data }: { data: TransactionData[] }) {
 
   return (
     <main className="min-h-screen bg-[var(--paper)] pb-18 text-[var(--ink)]">
-      <TransactionHeader
-        onDownload={() => handleTransactionExport(allTransactions)}
-      />
+      <TransactionHeader />
       <TransactionSummary
         setActiveFilter={setActiveFilter}
         activeFilter={activeFilter}
