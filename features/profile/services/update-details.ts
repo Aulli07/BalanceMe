@@ -32,7 +32,6 @@ export async function saveBusinessDetails(details: BusinessDetails) {
   });
   if (!business) return { error: "Business not found." };
 
-  // Why are we placing it in a prism atransaction curly brace
   await prisma.$transaction([
     prisma.user.update({
       where: { id: session.user.id },
