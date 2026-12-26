@@ -6,6 +6,7 @@ import { LuX, LuUser, LuPhone, LuMail } from "react-icons/lu";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { createCustomerAction } from "../services/create-customer-action";
+import { updateCustomerAction } from "../services/customer-actions";
 import type { AddCustomerSheetProps } from "../types/customer-detail";
 import {
   customerInputSchema,
@@ -18,6 +19,7 @@ export function AddCustomerSheet({
   open,
   setOpen,
   onCustomerAdded,
+  customer,
 }: AddCustomerSheetProps) {
   const {
     control,
@@ -29,7 +31,11 @@ export function AddCustomerSheet({
     formState: { errors, isSubmitting },
   } = useForm<AddCustomerInput>({
     resolver: zodResolver(customerInputSchema),
-    defaultValues: { name: "", phone: "", email: "" },
+    defaultValues: {
+      name: customer?.name ?? "",
+      phone: customer?.phone ?? "",
+      email: customer?.email ?? "",
+    },
   });
   const customerName = useWatch({ control, name: "name" });
 
@@ -47,7 +53,9 @@ export function AddCustomerSheet({
 
   const onSubmit: SubmitHandler<AddCustomerInput> = async (data) => {
     try {
-      const result = await createCustomerAction(data);
+      const result = customer
+        ? await updateCustomerAction(customer.id, data)
+        : await createCustomerAction(data);
       if (result.error) {
         setError("root", { message: result.error });
         return;
@@ -58,7 +66,7 @@ export function AddCustomerSheet({
       onCustomerAdded();
     } catch {
       setError("root", {
-        message: "Could not add customer. Please try again.",
+        message: "Could not save customer. Please try again.",
       });
     }
   };
@@ -88,7 +96,7 @@ export function AddCustomerSheet({
             {/* Title row */}
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-2xl font-bold tracking-tight">
-                Add a customer
+                {customer ? "Edit customer" : "Add a customer"}
               </h2>
               <button
                 type="button"
@@ -166,7 +174,13 @@ export function AddCustomerSheet({
                 disabled={isSubmitting}
                 className="mt-2 w-full rounded-full bg-[var(--forest)] py-3.5 text-base font-bold text-[var(--forest-contrast)] transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-50"
               >
-                {isSubmitting ? "Adding…" : "Add customer"}
+                {isSubmitting
+                  ? customer
+                    ? "Saving…"
+                    : "Adding…"
+                  : customer
+                    ? "Save changes"
+                    : "Add customer"}
               </button>
             </form>
           </motion.div>
