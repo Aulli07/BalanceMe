@@ -39,7 +39,11 @@ export default async function CustomerPage({
   return (
     <main className="min-h-screen bg-[var(--paper)] pb-28 text-[var(--ink)]">
       <section className="px-5 pt-5">
-        <DetailTopbar />
+        <DetailTopbar
+          customer={data.customer}
+          stats={data.stats}
+          transactions={data.transactions}
+        />
         <CustomerProfile customer={data.customer} />
         <BalanceCard
           repaidPercent={repaidPercent}

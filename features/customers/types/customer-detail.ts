@@ -1,4 +1,4 @@
-import type { NairaAmount } from "@/shared/types/domain";
+import type { Customer, NairaAmount } from "@/shared/types/domain";
 
 export interface CustomerStats {
   paidTotalAmount: NairaAmount;
@@ -48,5 +48,6 @@ export interface AddCustomerSheetProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   onCustomerAdded: () => void;
+  customer?: Pick<Customer, "id" | "name" | "phone" | "email">;
 }
 
