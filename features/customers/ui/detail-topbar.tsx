@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   LuArrowLeft,
   LuDownload,
-  LuEllipsis,
+  LuEllipsisVertical,
   LuPencil,
   LuTrash2,
 } from "react-icons/lu";
@@ -90,10 +90,10 @@ export function DetailTopbar({
           aria-label="Customer options"
           aria-expanded={menuOpen}
         >
-          <LuEllipsis className="size-5" />
+          <LuEllipsisVertical className="size-5" />
         </button>
         {menuOpen && (
-          <div className="absolute right-0 top-12 z-20 w-44 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] py-1 shadow-lg">
+          <div className="absolute right-0 top-11 z-20 w-32 rounded-lg border border-[var(--line)] bg-[var(--paper)] p-1 shadow-lg">
             <button
               type="button"
               disabled={pending}
@@ -102,9 +102,9 @@ export function DetailTopbar({
                 setError("");
                 setEditOpen(true);
               }}
-              className="menu-item disabled:opacity-50"
+              className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--line)] disabled:opacity-50"
             >
-              <LuPencil /> Edit customer
+              <LuPencil className="size-4" /> Edit
             </button>
             <button
               type="button"
@@ -114,15 +114,15 @@ export function DetailTopbar({
                 setError("");
                 exportCustomerHistory({ customer, stats, transactions });
               }}
-              className="menu-item disabled:opacity-50"
+              className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--line)] disabled:opacity-50"
             >
-              <LuDownload /> Export history
+              <LuDownload className="size-4" /> Export
             </button>
             <button
               type="button"
               disabled={pending}
               onClick={() => void handleDelete()}
-              className="menu-item text-red-600 disabled:opacity-50 dark:text-red-400"
+              className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-semibold text-[#a43826] hover:bg-[#a43826]/10 disabled:opacity-50"
             >
               <LuTrash2 /> {pending ? "Deleting…" : "Delete customer"}
             </button>

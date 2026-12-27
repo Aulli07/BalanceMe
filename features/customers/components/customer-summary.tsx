@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { LuEllipsis, LuPin } from "react-icons/lu";
+import { LuEllipsisVertical, LuPencil, LuPin, LuTrash2 } from "react-icons/lu";
 
 import { AddCustomerSheet } from "./add-customer-sheet";
 import {
@@ -14,7 +14,6 @@ import { getOwingAgeLabel } from "@/features/dashboard/utils/get-dash-utils";
 import { getInitialsOfName } from "@/shared/utils/get-initials";
 import type { CustomerListItem } from "../types/customer-list";
 import { NoCustomersUi } from "../ui/no-customers";
-import { CustomerActionBox } from "./customer-action-box";
 
 export function CustomerSummary({
   visibleCustomers,
@@ -22,10 +21,34 @@ export function CustomerSummary({
   visibleCustomers: CustomerListItem[];
 }) {
   const router = useRouter();
-  const [activeCustomer, setActiveCustomer] =
-    useState<CustomerListItem | null>(null);
+  const [activeCustomer, setActiveCustomer] = useState<CustomerListItem | null>(
+    null,
+  );
   const [editingCustomer, setEditingCustomer] =
     useState<CustomerListItem | null>(null);
+  const [pending, setPending] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!activeCustomer) return;
+
+    function handleOutsideClick(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setActiveCustomer(null);
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && !pending) setActiveCustomer(null);
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [activeCustomer, pending]);
 
   if (visibleCustomers.length === 0) {
     return (
@@ -81,42 +104,78 @@ export function CustomerSummary({
               </span>
             )}
           </Link>
-          <button
-            type="button"
-            aria-label={`Actions for ${customer.name}`}
-            className="grid size-9 shrink-0 place-items-center rounded-xl text-[var(--forest)] hover:bg-[var(--subtle-surface)]"
-            onClick={() => setActiveCustomer(customer)}
+          <div
+            ref={activeCustomer?.id === customer.id ? menuRef : undefined}
+            className="relative shrink-0"
           >
-            <LuEllipsis className="size-5" aria-hidden="true" />
-          </button>
+            <button
+              type="button"
+              aria-label={`Actions for ${customer.name}`}
+              aria-expanded={activeCustomer?.id === customer.id}
+              className="grid size-8 place-items-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--line)] hover:text-[var(--ink)]"
+              onClick={() =>
+                setActiveCustomer((current) =>
+                  current?.id === customer.id ? null : customer,
+                )
+              }
+            >
+              <LuEllipsisVertical className="size-5" aria-hidden="true" />
+            </button>
+
+            {activeCustomer?.id === customer.id && (
+              <div className="absolute right-0 top-9 z-30 w-32 rounded-lg border border-[var(--line)] bg-[var(--paper)] p-1 shadow-lg">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => {
+                    setEditingCustomer(customer);
+                    setActiveCustomer(null);
+                  }}
+                  className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--line)] disabled:opacity-50"
+                >
+                  <LuPencil className="size-4" /> Edit
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={async () => {
+                    setPending(true);
+                    const result = await setCustomerPinnedAction(
+                      customer.id,
+                      !customer.pinned,
+                    );
+                    setPending(false);
+                    if (!result.error) {
+                      setActiveCustomer(null);
+                      router.refresh();
+                    }
+                  }}
+                  className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--line)] disabled:opacity-50"
+                >
+                  <LuPin className="size-4" />
+                  {customer.pinned ? "Unpin" : "Pin"}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={async () => {
+                    setPending(true);
+                    const result = await deleteCustomerAction(customer.id);
+                    setPending(false);
+                    if (!result.error) {
+                      setActiveCustomer(null);
+                      router.refresh();
+                    }
+                  }}
+                  className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-semibold text-[#a43826] hover:bg-[#a43826]/10 disabled:opacity-50"
+                >
+                  <LuTrash2 className="size-4" /> Delete
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       ))}
-      <CustomerActionBox
-        open={activeCustomer !== null}
-        setOpen={(open) => {
-          if (!open) setActiveCustomer(null);
-        }}
-        customer={activeCustomer}
-        onEdit={() => {
-          setEditingCustomer(activeCustomer);
-          setActiveCustomer(null);
-        }}
-        onTogglePin={async () => {
-          if (!activeCustomer) return { error: "Customer not found." };
-          const result = await setCustomerPinnedAction(
-            activeCustomer.id,
-            !activeCustomer.pinned,
-          );
-          if (!result.error) router.refresh();
-          return result;
-        }}
-        onDelete={async () => {
-          if (!activeCustomer) return { error: "Customer not found." };
-          const result = await deleteCustomerAction(activeCustomer.id);
-          if (!result.error) router.refresh();
-          return result;
-        }}
-      />
       <AddCustomerSheet
         key={editingCustomer?.id ?? "edit-customer"}
         open={editingCustomer !== null}
