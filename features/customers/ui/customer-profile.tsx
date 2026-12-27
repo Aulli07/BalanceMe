@@ -1,11 +1,14 @@
 import Image from "next/image";
-import { LuFileText, LuMessageCircle, LuPhone } from "react-icons/lu";
+import { LuMessageCircle, LuPhone } from "react-icons/lu";
 import type { Customer } from "@/shared/types/domain";
 import { getInitialsOfName } from "@/shared/utils/get-initials";
-
-
+import { normalizeNigerianPhone } from "@/features/messages/utils";
 
 export function CustomerProfile({ customer }: { customer: Customer }) {
+  const callNumber = customer.phone?.replace(/[^\d+]/g, "");
+  const whatsappNumber = customer.phone
+    ? normalizeNigerianPhone(customer.phone)
+    : null;
   const customerSince = new Intl.DateTimeFormat("en-NG", {
     month: "short",
     year: "numeric",
@@ -41,22 +44,43 @@ export function CustomerProfile({ customer }: { customer: Customer }) {
           </p>
         </div>
       </div>
-      <div className="mt-5 grid grid-cols-3 gap-2">
-        <a
-          href={customer.phone ? `tel:${customer.phone}` : undefined}
-          className="quick-action"
-        >
-          <LuPhone /> Call
-        </a>
-        <a
-          href={customer.phone ? `sms:${customer.phone}` : undefined}
-          className="quick-action"
-        >
-          <LuMessageCircle /> Chat
-        </a>
-        <button type="button" className="quick-action">
-          <LuFileText /> Details
-        </button>
+      <div className="mt-5 grid grid-cols-2 gap-2">
+        {callNumber ? (
+          <a
+            href={`tel:${callNumber}`}
+            className="quick-action"
+            aria-label={`Call ${customer.name}`}
+          >
+            <LuPhone aria-hidden="true" /> Call
+          </a>
+        ) : (
+          <span
+            className="quick-action cursor-not-allowed opacity-50"
+            aria-disabled="true"
+            title="Add a phone number to call this customer"
+          >
+            <LuPhone aria-hidden="true" /> Call
+          </span>
+        )}
+        {whatsappNumber ? (
+          <a
+            href={`https://wa.me/${whatsappNumber}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="quick-action"
+            aria-label={`Open WhatsApp chat with ${customer.name}`}
+          >
+            <LuMessageCircle aria-hidden="true" /> WhatsApp
+          </a>
+        ) : (
+          <span
+            className="quick-action cursor-not-allowed opacity-50"
+            aria-disabled="true"
+            title="Add a phone number to chat on WhatsApp"
+          >
+            <LuMessageCircle aria-hidden="true" /> WhatsApp
+          </span>
+        )}
       </div>
     </section>
   );
