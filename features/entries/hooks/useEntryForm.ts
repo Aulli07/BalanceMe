@@ -29,6 +29,12 @@ export function useEntryForm({
   initialEntryType = 0,
   initialCustomers = [],
   initialPurchases = [],
+  initialProductPrice = "0",
+  initialAmountPaid = "0",
+  initialAmountRepaid = "0",
+  initialDescription = "",
+  initialSelectedPurchases = [],
+  editTransactionId,
 }: EntryFormOptions = {}): FormType {
   const [step, setStepState] = useState<1 | 2 | 3>(1);
   const [customer, setCustomerState] = useState<Customer | undefined>(
@@ -55,6 +61,11 @@ export function useEntryForm({
       ...emptyValues,
       entryType: initialEntryType,
       customerId: initialCustomer?.id ?? "",
+      productPrice: initialProductPrice,
+      amountPaid: initialAmountPaid,
+      amountRepaid: initialAmountRepaid,
+      description: initialDescription,
+      selectedPurchases: initialSelectedPurchases,
     },
   });
 
@@ -93,11 +104,9 @@ export function useEntryForm({
 
   const setSelectedPurchases: FormType["setSelectedPurchases"] = (update) => {
     const current = getValues("selectedPurchases");
-    const next =
-      typeof update === "function" ? update(current) : update;
+    const next = typeof update === "function" ? update(current) : update;
     setFieldValue("selectedPurchases", next);
   };
-
 
   const validateStep = async (targetStep: 1 | 2) => {
     attemptedSteps.current[targetStep] = true;
@@ -105,9 +114,7 @@ export function useEntryForm({
     const valid = await trigger();
 
     const fields: FieldPath<EntryFields>[] =
-      targetStep === 1
-        ? ["customerId"]
-        : ["description", "receipt"];
+      targetStep === 1 ? ["customerId"] : ["description", "receipt"];
     if (targetStep === 1 && getValues("entryType") !== 1) {
       fields.push("productPrice", "amountPaid");
     }
@@ -121,7 +128,6 @@ export function useEntryForm({
     return { valid, error };
   };
 
-  
   const resetEntryForm = () => {
     reset(emptyValues);
     setStepState(1);
@@ -134,6 +140,7 @@ export function useEntryForm({
   };
 
   return {
+    editTransactionId,
     initialCustomers,
     initialPurchases,
     errors,

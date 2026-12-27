@@ -10,10 +10,10 @@ export default async function AddEntryPage({
   searchParams,
 }: {
   searchParams: Promise<{
-  mode?: string;
-  customerId?: string;
-  transactionId?: string;
-}>;
+    mode?: string;
+    customerId?: string;
+    transactionId?: string;
+  }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
