@@ -1,26 +1,48 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { TransactionActivityItemProps } from "../types/transaction-props";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { LuEllipsisVertical, LuPencil, LuTrash2 } from "react-icons/lu";
+
+import { TransactionActivityItemProps } from "../types/transaction-props";
 import { formatTransactionTime } from "../utils/format-time";
+import { deleteTransactionAction } from "../services/transaction-actions";
 import { formatNaira } from "@/shared/utils/format-naira";
 import { getInitialsOfName } from "@/shared/utils/get-initials";
 
 export function TransactionUi({
-  transaction, 
-  name
+  transaction,
+  name,
 }: {
-  transaction: TransactionActivityItemProps; 
-  name: string
+  transaction: TransactionActivityItemProps;
+  name: string;
 }) {
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const mode =
+    transaction.type === "sale"
+      ? "sale"
+      : transaction.type === "repayment"
+        ? "repayment"
+        : "sale_repayment";
+
+  async function deleteTransaction() {
+    setDeleting(true);
+    const result = await deleteTransactionAction(transaction.id);
+    setDeleting(false);
+    setMenuOpen(false);
+    if (!result.error) router.refresh();
+  }
+
   return (
-    <Link
-      href={`/transactions/${transaction.id}`}
-      key={transaction.id}
-      className="group"
-    >
-      <article
-        key={transaction.id}
-        className="flex min-h-18 items-center gap-2.5 border-b border-[var(--line)] py-2.5"
+    <article className="relative flex min-h-18 items-center gap-2 border-b border-[var(--line)] py-2.5">
+      <Link
+        href={`/transactions/${transaction.id}`}
+        className="flex min-w-0 flex-1 items-center gap-2.5"
       >
         {transaction.customer?.avatarUrl ? (
           <Image
@@ -64,7 +86,46 @@ export function TransactionUi({
             {transaction.status}
           </p>
         </div>
-      </article>
-    </Link>
-  )
-} 
+      </Link>
+
+      <div className="relative shrink-0">
+        <button
+          type="button"
+          aria-label="Transaction actions"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+          className="grid size-8 place-items-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--line)] hover:text-[var(--ink)]"
+        >
+          <LuEllipsisVertical className="size-5" />
+        </button>
+
+        {menuOpen && (
+          <div className="absolute right-0 top-9 z-30 w-32 rounded-lg border border-[var(--line)] bg-[var(--paper)] p-1 shadow-lg">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                router.push(
+                  `/add-entry?mode=${mode}&customerId=${transaction.customerId}&transactionId=${transaction.id}`,
+                );
+              }}
+              className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--line)]"
+            >
+              <LuPencil className="size-4" />
+              Edit
+            </button>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={deleteTransaction}
+              className="flex h-9 w-full items-center gap-2 rounded-md px-2 text-sm font-semibold text-[#a43826] hover:bg-[#a43826]/10 disabled:opacity-50"
+            >
+              <LuTrash2 className="size-4" />
+              {deleting ? "Deleting..." : "Delete"}
+            </button>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
