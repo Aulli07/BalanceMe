@@ -1,19 +1,15 @@
 import type { Customer, SaleTransaction } from "@/shared/types/domain";
-import type {
-  FieldErrors,
-  UseFormHandleSubmit,
-} from "react-hook-form";
+import type { FieldErrors, UseFormHandleSubmit } from "react-hook-form";
 import type { EntryFields } from "./entry-fields";
 
 export type FormType = {
+  editTransactionId?: string;
   initialCustomers: Customer[];
   initialPurchases: SaleTransaction[];
   errors: FieldErrors<EntryFields>;
   isSubmitting: boolean;
   handleSubmit: UseFormHandleSubmit<EntryFields>;
-  validateStep: (
-    step: 1 | 2,
-  ) => Promise<{ valid: boolean; error?: string }>;
+  validateStep: (step: 1 | 2) => Promise<{ valid: boolean; error?: string }>;
   resetEntryForm: () => void;
   productPrice: string;
   setProductPrice: (value: string) => void;
@@ -43,12 +39,15 @@ export type FormType = {
   isSelectedTrigger: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
-
 export type EntryFormOptions = {
   initialCustomer?: Customer;
   initialEntryType?: 0 | 1 | 2;
   initialCustomers?: Customer[];
   initialPurchases?: SaleTransaction[];
+  initialProductPrice?: string;
+  initialAmountPaid?: string;
+  initialAmountRepaid?: string;
+  initialDescription?: string;
+  initialSelectedPurchases?: SaleTransaction[];
+  editTransactionId?: string;
 };
-
-

@@ -90,6 +90,7 @@ export interface SaleDetails {
   productPrice: NairaAmount;
   /** A sale is recorded on credit, so this must be less than productPrice. */
   amountPaid: NairaAmount;
+  dueAt: ISODateTime;
 }
 
 export interface RepaymentAllocation {

@@ -23,6 +23,7 @@ export type TransactionSaleDetails = {
   description: string;
   productPrice: number;
   amountPaid: number;
+  dueAt: string;
 };
 
 export type TransactionAllocatedPayment = {
