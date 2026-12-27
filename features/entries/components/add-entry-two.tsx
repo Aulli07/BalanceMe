@@ -9,6 +9,7 @@ import type { FormType } from "../types/entry-type";
 import { resetEntryForm } from "../selectors/reset-entry-form";
 import { createEntryAction } from "../services/create-entry-action";
 import { getOwedDetailsOfTransaction } from "@/shared/selectors/txn-owe-getters";
+import { updateTransactionAction } from "@/features/transactions/services/transaction-actions";
 
 export function AddEntryTwo({ form }: { form: FormType }) {
   const { setStep } = form;
@@ -23,7 +24,7 @@ export function AddEntryTwo({ form }: { form: FormType }) {
     setServerError(null);
 
     try {
-      const result = await createEntryAction({
+      const entryInput = {
         customerId: form.customer.id,
         mode:
           form.entryType === 0
@@ -36,7 +37,11 @@ export function AddEntryTwo({ form }: { form: FormType }) {
         amountPaid: Number(form.amountPaid),
         amountRepaid: Number(form.amountRepaid),
         selectedSaleIds: form.selectedPurchases.map((purchase) => purchase.id),
-      });
+      } as const;
+
+      const result = form.editTransactionId
+        ? await updateTransactionAction(form.editTransactionId, entryInput)
+        : await createEntryAction(entryInput);
 
       if (result.error) {
         setServerError(result.error);
@@ -56,9 +61,7 @@ export function AddEntryTwo({ form }: { form: FormType }) {
       onChange={() => setServerError(null)}
       className="flex flex-col px-5 pb-20 pt-5"
     >
-      <EntryConfirmedDetails
-        form={form}
-      />
+      <EntryConfirmedDetails form={form} />
       <EntryDescription form={form} />
       {serverError && (
         <p role="alert" className="mt-3 text-sm font-semibold text-[#a43826]">
@@ -70,14 +73,18 @@ export function AddEntryTwo({ form }: { form: FormType }) {
         disabled={form.isSubmitting}
         className="mt-4 flex w-full items-center justify-center gap-1 rounded-2xl bg-[var(--forest)] px-5 py-3 text-[16px] font-bold text-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {form.isSubmitting ? "Saving..." : "Complete"} <LuArrowRight className="size-5" aria-hidden="true" />
+        {form.isSubmitting
+          ? "Saving..."
+          : form.editTransactionId
+            ? "Update entry"
+            : "Complete"}{" "}
+        <LuArrowRight className="size-5" aria-hidden="true" />
       </button>
     </form>
   );
 }
 
-
-function EntryConfirmedDetails({form} : {form: FormType}) {
+function EntryConfirmedDetails({ form }: { form: FormType }) {
   const {
     customer,
     productPrice,
@@ -145,9 +152,7 @@ function EntryConfirmedDetails({form} : {form: FormType}) {
         </div>
         <div className="shrink-0 pt-1 text-right">
           <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--lime)]">
-            {isRepayment
-              ? "Amount repaid"
-              : "Amount owed"}
+            {isRepayment ? "Amount repaid" : "Amount owed"}
           </p>
           <p className="mt-1 text-2xl font-extrabold">
             ₦{(isRepayment ? repaid : amountOwed).toLocaleString("en-NG")}
@@ -156,29 +161,22 @@ function EntryConfirmedDetails({form} : {form: FormType}) {
       </div>
       {isRepayment ? (
         <div className="mt-7 flex justify-end gap-2 text-right">
-          <AmountLabel
-            label="Amount owed"
-            value={repaymentOwed}
-            tone="red"
-          />
+          <AmountLabel label="Amount owed" value={repaymentOwed} tone="red" />
         </div>
       ) : (
         <div className="mt-7 flex justify-end gap-2 text-right">
           <AmountLabel label="Product price" value={purchasePrice} />
           <AmountLabel label="Amount paid" value={paid} />
-          {isSaleRepayment && <AmountLabel label="Repayment" value={repaymentOwed} />}
+          {isSaleRepayment && (
+            <AmountLabel label="Repayment" value={repaymentOwed} />
+          )}
         </div>
       )}
     </section>
   );
 }
 
-
-function EntryDescription({
-  form,
-}: {
-  form: FormType;
-}) {
+function EntryDescription({ form }: { form: FormType }) {
   const {
     entryType,
     selectedPurchases,
@@ -192,10 +190,11 @@ function EntryDescription({
   const isRepayment = entryType === 1;
   const isSaleRepayment = entryType === 2;
 
-
-
   return (
-    <section className="mt-5 flex flex-col gap-4" aria-labelledby="entry-description-heading">
+    <section
+      className="mt-5 flex flex-col gap-4"
+      aria-labelledby="entry-description-heading"
+    >
       {(isRepayment || isSaleRepayment) && (
         <div className="grid gap-2 text-sm font-bold text-[var(--ink)]">
           <p>Repayment Note</p>
@@ -218,7 +217,7 @@ function EntryDescription({
             </p>
           )}
         </div>
-      )} 
+      )}
 
       {(isSale || isSaleRepayment) && (
         <label className="grid gap-2 text-sm font-bold text-[var(--ink)]">
@@ -274,5 +273,3 @@ function EntryDescription({
     </section>
   );
 }
-
-
