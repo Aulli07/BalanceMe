@@ -1,12 +1,53 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type MouseEvent } from "react";
 import { LuArrowUpRight, LuClock3 } from "react-icons/lu";
 import type { Notification } from "@/shared/types/domain";
+import { markNotificationReadAction } from "../services/notification-actions";
 import { formatNotificationTime } from "../selectors/format-notif-time";
 import { getNotificationHref } from "../selectors/get-notification-href";
 
 export function NotificationList({ notifications }: { notifications: Notification[] }) {
+  const router = useRouter();
+  const [readingId, setReadingId] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  const openNotification = async (
+    event: MouseEvent<HTMLAnchorElement>,
+    notification: Notification,
+    href: string,
+  ) => {
+    if (!notification.unread) return;
+
+    event.preventDefault();
+    if (readingId) return;
+
+    setReadingId(notification.id);
+    setError("");
+    try {
+      // Wait for persistence before navigating so a quick click cannot be lost.
+      const result = await markNotificationReadAction(notification.id);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      router.push(href);
+    } catch {
+      setError("Could not mark the notification as read. Please try again.");
+    } finally {
+      setReadingId(null);
+    }
+  };
+
   return (
     <section className="space-y-3 px-5 pb-6" aria-live="polite">
+      {error && (
+        <p role="alert" className="text-sm text-[var(--cancel-red)]">
+          {error}
+        </p>
+      )}
       {notifications.map((notification) => {
         const href = getNotificationHref(notification);
 
@@ -14,7 +55,15 @@ export function NotificationList({ notifications }: { notifications: Notificatio
           <Link
             key={notification.id}
             href={href}
-            className="group block rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 shadow-sm shadow-[var(--forest)]/5 transition-all duration-200 hover:border-[var(--forest-soft)] hover:shadow-md hover:shadow-[var(--forest)]/10 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--forest)]"
+            onClick={(event) =>
+              void openNotification(event, notification, href)
+            }
+            aria-disabled={readingId === notification.id}
+            className={`group block rounded-2xl border border-[var(--line)] p-3 shadow-sm shadow-[var(--forest)]/5 transition-all duration-200 hover:border-[var(--forest-soft)] hover:shadow-md hover:shadow-[var(--forest)]/10 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--forest)] ${
+              notification.unread
+                ? "bg-sky-50 dark:bg-blue-950/35"
+                : "bg-[var(--surface)]"
+            }`}
           >
             <article>
               <div className="flex items-start gap-2.5">
@@ -27,9 +76,6 @@ export function NotificationList({ notifications }: { notifications: Notificatio
                     <h2 className="text-sm font-bold leading-tight text-[var(--ink)] transition-colors duration-200 group-hover:text-[var(--forest)]">
                       {notification.title}
                     </h2>
-                    {notification.unread && (
-                      <span className="size-1.5 shrink-0 rounded-full bg-[var(--forest-soft)]" aria-label="New" />
-                    )}
                   </div>
                   <p className="mt-1 text-xs font-medium leading-relaxed text-[var(--muted)]">
                     {notification.detail}
