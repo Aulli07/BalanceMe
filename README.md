@@ -25,6 +25,12 @@ Authentication uses Better Auth with Prisma and Neon PostgreSQL. Create a local
 - `DATABASE_URL_POOLED` to Neon’s pooled connection string for app queries.
 - `BETTER_AUTH_SECRET` to a secure random value of at least 32 characters.
 - `BETTER_AUTH_URL` to the app’s origin.
+- `CRON_SECRET` to a random string of at least 16 characters. Vercel uses it
+  to authenticate the daily overdue-notification job.
+
+New sale debts are due seven days after the sale is recorded. Vercel calls
+`/api/cron/overdue-notifications` daily at 00:00 UTC; add `CRON_SECRET` to the
+Vercel project environment before deployment so the scheduled request is accepted.
 
 Generate the Prisma client and apply the checked-in migrations with:
 
@@ -32,6 +38,8 @@ Generate the Prisma client and apply the checked-in migrations with:
 npx prisma generate
 npx prisma migrate dev
 ```
+
+Use `npx prisma migrate deploy` when applying migrations in production.
 
 The sign-in form accepts email or username. Usernames are optional at signup;
 users without one can sign in with their email.
