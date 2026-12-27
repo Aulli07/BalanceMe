@@ -62,6 +62,7 @@ export async function getAddEntryData(
           description: true,
           productPrice: true,
           amountPaid: true,
+          dueAt: true,
         },
       },
       allocatedPayments: {
@@ -90,6 +91,7 @@ export async function getAddEntryData(
           description: sale.sale!.description,
           productPrice,
           amountPaid: originalAmountPaid + allocatedAmount,
+          dueAt: sale.sale!.dueAt.toISOString(),
         },
       };
     })
