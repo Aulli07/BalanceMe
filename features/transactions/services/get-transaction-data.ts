@@ -30,6 +30,7 @@ export async function getTransactionData(
           description: true,
           productPrice: true,
           amountPaid: true,
+          dueAt: true,
         },
       },
       allocations: {
@@ -78,6 +79,7 @@ export async function getTransactionData(
       description: transaction.sale.description,
       productPrice: transaction.sale.productPrice.toNumber(),
       amountPaid: transaction.sale.amountPaid.toNumber(),
+      dueAt: transaction.sale.dueAt.toISOString(),
     };
     const allocatedPayments = transaction.allocatedPayments.map((allocation) => ({
       debtAmountPaid: allocation.debtAmountPaid.toNumber(),

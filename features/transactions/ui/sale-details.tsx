@@ -2,7 +2,6 @@ import type {
   SaleRepaymentTransaction,
   SaleTransaction,
 } from "@/shared/types/domain";
-import { getDueDate } from "@/shared/utils/get-due-date";
 import { DetailRow } from "./detail-row";
 
 export function SaleDetails({
@@ -17,7 +16,7 @@ export function SaleDetails({
     month: "long",
     year: "numeric",
     timeZone: "Africa/Lagos",
-  }).format(new Date(getDueDate(transaction.createdAt)));
+  }).format(new Date(transaction.sale.dueAt));
 
   return (
     <div className="mt-5">

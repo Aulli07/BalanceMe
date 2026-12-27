@@ -7,6 +7,7 @@ import {
   LuCircleHelp,
   LuMessageCircle,
   LuMoon,
+  LuSend,
   LuShieldCheck,
 } from "react-icons/lu";
 
@@ -62,6 +63,13 @@ export function ProfileSections() {
           Your account
         </h2>
         <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+          <SettingRow
+            href="/messages"
+            icon={LuSend}
+            title="Message owing customers"
+            subtitle="Send follow-ups and manage reminders"
+          />
+          <div className="border-t border-[var(--line)]" />
           <SettingRow
             href="/profile/business-details"
             icon={LuBuilding2}

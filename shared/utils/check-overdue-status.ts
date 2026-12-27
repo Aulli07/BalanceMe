@@ -1,8 +1,6 @@
-import { getDueDate } from "./get-due-date";
-
 export function isDebtOverdue(
-  sale: { createdAt: string },
+  sale: { dueAt: string },
   now: Date,
 ) {
-  return new Date(getDueDate(sale.createdAt)).getTime() < now.getTime();
+  return new Date(sale.dueAt).getTime() <= now.getTime();
 }

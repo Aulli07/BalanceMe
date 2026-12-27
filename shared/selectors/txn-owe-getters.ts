@@ -13,6 +13,6 @@ export function getOwedDetailsOfTransaction(txn: DebtSaleTransaction) {
     txn,
     outstandingAmount,
     owedStatus: outstandingAmount > 0,
-    overdue: outstandingAmount > 0 && isDebtOverdue(txn, new Date()),
+    overdue: outstandingAmount > 0 && isDebtOverdue(txn.sale, new Date()),
   };
 }
