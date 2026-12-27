@@ -29,7 +29,10 @@ export function getCustomerDebtSummaries(
     if (outstandingAmount === 0) continue;
 
     const createdAt = transaction.createdAt.toISOString();
-    const overdue = isDebtOverdue({ createdAt }, now);
+    const overdue = isDebtOverdue(
+      { dueAt: sale.dueAt.toISOString() },
+      now,
+    );
 
     let summary = summaries.get(customer.id);
 

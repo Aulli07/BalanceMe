@@ -34,6 +34,7 @@ export function getDashboardData(businessId: string) {
               description: true,
               productPrice: true,
               amountPaid: true,
+              dueAt: true,
             },
           },
           allocatedPayments: {
