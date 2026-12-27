@@ -17,6 +17,10 @@ export async function getCustomerListData(
       phone: true,
       email: true,
       avatarUrl: true,
+      reminderDate: true,
+      reminderNote: true,
+      lastRemindedChannel: true,
+      lastRemindedAt: true,
       createdAt: true,
       updatedAt: true,
       transactions: {
@@ -72,6 +76,19 @@ export async function getCustomerListData(
       phone: customer.phone ?? undefined,
       email: customer.email ?? undefined,
       avatarUrl: customer.avatarUrl ?? undefined,
+      reminder: customer.reminderDate
+        ? {
+            date: customer.reminderDate.toISOString(),
+            note: customer.reminderNote ?? undefined,
+          }
+        : undefined,
+      lastReminded:
+        customer.lastRemindedAt && customer.lastRemindedChannel
+          ? {
+              channel: customer.lastRemindedChannel,
+              at: customer.lastRemindedAt.toISOString(),
+            }
+          : undefined,
       createdAt: customer.createdAt.toISOString(),
       updatedAt: customer.updatedAt.toISOString(),
       owedAmount,
