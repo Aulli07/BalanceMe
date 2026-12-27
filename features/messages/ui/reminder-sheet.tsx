@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { LuCalendarDays, LuTrash2, LuX } from "react-icons/lu";
 import type { OwingCustomer } from "../types";
@@ -8,7 +8,10 @@ import type { OwingCustomer } from "../types";
 interface ReminderSheetProps {
   customer: OwingCustomer | null;
   onClose: () => void;
-  onSave: (customerId: string, reminder: OwingCustomer["reminder"]) => void;
+  onSave: (
+    customerId: string,
+    reminder: OwingCustomer["reminder"],
+  ) => Promise<{ error: string | null }>;
 }
 
 export function ReminderSheet({
@@ -16,32 +19,45 @@ export function ReminderSheet({
   onClose,
   onSave,
 }: ReminderSheetProps) {
-  const [date, setDate] = useState("");
-  const [note, setNote] = useState("");
-
-  useEffect(() => {
-    setDate(customer?.reminder?.date.slice(0, 10) ?? "");
-    setNote(customer?.reminder?.note ?? "");
-  }, [customer]);
+  const [date, setDate] = useState(
+    () => customer?.reminder?.date.slice(0, 10) ?? "",
+  );
+  const [note, setNote] = useState(() => customer?.reminder?.note ?? "");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
   if (!customer || typeof document === "undefined") return null;
 
-  const save = () => {
-    if (!date) return;
-    onSave(customer.id, {
-      date: new Date(`${date}T09:00:00`).toISOString(),
-      note: note.trim() || undefined,
-    });
-    onClose();
+  const save = async (reminder: OwingCustomer["reminder"]) => {
+    if (reminder && !date) return;
+    setPending(true);
+    setError("");
+    try {
+      // Keep the sheet open and show the server's validation error when saving fails.
+      const result = await onSave(customer.id, reminder);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      onClose();
+    } catch {
+      setError("Could not save the reminder. Please try again.");
+    } finally {
+      setPending(false);
+    }
   };
 
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end bg-[#10271c]/45"
-      onClick={onClose}
+      onClick={() => {
+        if (!pending) onClose();
+      }}
       role="presentation"
     >
       <section
+        role="dialog"
+        aria-modal="true"
         aria-labelledby="reminder-sheet-title"
         className="w-full rounded-t-[2rem] bg-[var(--surface)] px-5 pb-8 pt-3 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
@@ -56,11 +72,12 @@ export function ReminderSheet({
               id="reminder-sheet-title"
               className="mt-1 text-2xl font-extrabold tracking-tight"
             >
-              Set a reminder
+              {customer.reminder ? "Edit reminder" : "Set a reminder"}
             </h2>
           </div>
           <button
             type="button"
+            disabled={pending}
             onClick={onClose}
             aria-label="Close reminder sheet"
             className="grid size-10 place-items-center rounded-2xl bg-[#eef3e8] text-[var(--forest)]"
@@ -82,6 +99,7 @@ export function ReminderSheet({
           <input
             id="reminder-date"
             type="date"
+            disabled={pending}
             value={date}
             onChange={(event) => setDate(event.target.value)}
             className="min-w-0 flex-1 bg-transparent text-sm font-bold outline-none"
@@ -96,6 +114,8 @@ export function ReminderSheet({
         <textarea
           id="reminder-note"
           rows={2}
+          maxLength={500}
+          disabled={pending}
           value={note}
           onChange={(event) => setNote(event.target.value)}
           placeholder="e.g. Promised to pay on Friday"
@@ -103,23 +123,35 @@ export function ReminderSheet({
         />
         <button
           type="button"
-          onClick={save}
-          disabled={!date}
+          onClick={() =>
+            void save({
+              date: new Date(`${date}T09:00:00`).toISOString(),
+              note: note.trim() || undefined,
+            })
+          }
+          disabled={!date || pending}
           className="mt-5 w-full rounded-2xl bg-[var(--forest)] py-3.5 text-sm font-extrabold text-[var(--surface)] disabled:opacity-40"
         >
-          Save reminder
+          {pending
+            ? "Saving…"
+            : customer.reminder
+              ? "Save changes"
+              : "Save reminder"}
         </button>
+        {error && (
+          <p role="alert" className="mt-3 text-center text-sm text-[var(--cancel-red)]">
+            {error}
+          </p>
+        )}
         {customer.reminder && (
           <button
             type="button"
-            onClick={() => {
-              onSave(customer.id, undefined);
-              onClose();
-            }}
+            disabled={pending}
+            onClick={() => void save(undefined)}
             className="mt-3 flex w-full items-center justify-center gap-2 py-2 text-sm font-bold text-[#ad5543]"
           >
             <LuTrash2 className="size-4" />
-            Clear reminder
+            {pending ? "Saving…" : "Clear reminder"}
           </button>
         )}
       </section>
