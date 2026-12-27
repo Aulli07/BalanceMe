@@ -27,11 +27,14 @@ export async function getCustomerOutstandingDebt(
       (sum, allocation) => sum + allocation.debtAmountPaid.toNumber(),
       0,
     );
-    return total + Math.max(
-      0,
-      sale.sale.productPrice.toNumber() -
-        sale.sale.amountPaid.toNumber() -
-        allocated,
+    return (
+      total +
+      Math.max(
+        0,
+        sale.sale.productPrice.toNumber() -
+          sale.sale.amountPaid.toNumber() -
+          allocated,
+      )
     );
   }, 0);
 }
@@ -41,10 +44,12 @@ export async function getAllocations(
   customerId: string,
   selectedSaleIds: string[],
   amountRepaid: number,
+  transactionClient?: Prisma.TransactionClient,
 ) {
   const saleIds = [...new Set(selectedSaleIds)];
 
-  const sales = await prisma.transaction.findMany({
+  const client = transactionClient ?? prisma;
+  const sales = await client.transaction.findMany({
     where: {
       id: { in: saleIds },
       businessId,
@@ -99,4 +104,3 @@ export async function getAllocations(
 
   return { allocations };
 }
-
