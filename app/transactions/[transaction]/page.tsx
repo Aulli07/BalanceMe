@@ -4,7 +4,7 @@ import { TransactionDetailsHeader } from "@/features/transactions/components/tra
 import { TransactionDetailsOverview } from "@/features/transactions/components/transaction-details-overview";
 import { getTransactionData } from "@/features/transactions/services/get-transaction-data";
 import { auth } from "@/lib/auth";
-import prisma from "@/lib/prisma";
+import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 export default async function TransactionPage({
   params 
 }: {
@@ -12,11 +12,7 @@ export default async function TransactionPage({
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
-  const business = await prisma.business.findFirst({
-    where: { ownerId: session.user.id },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-    select: { id: true },
-  });
+  const business = await getActiveBusinessFromDatabase(session.user.id);
   if (!business) redirect("/onboarding/business");
   const { transaction: transactionId } = await params;
   const transactions = await getTransactionData(business.id);

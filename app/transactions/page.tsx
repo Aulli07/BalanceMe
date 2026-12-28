@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
-import prisma from "@/lib/prisma";
+import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 import { TransactionsScreen } from "@/features/transactions/components/transactions-screen";
 import { getTransactionData } from "@/features/transactions/services/get-transaction-data";
 
@@ -14,11 +14,7 @@ export default async function TransactionsPage() {
     redirect("/sign-in");
   }
 
-  const activeBusiness = await prisma.business.findFirst({
-    where: { ownerId: session.user.id },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-    select: { id: true },
-  });
+  const activeBusiness = await getActiveBusinessFromDatabase(session.user.id);
   if (!activeBusiness) {
     redirect("/onboarding/business");
   }

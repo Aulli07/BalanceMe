@@ -5,6 +5,10 @@ import { revalidatePath } from "next/cache";
 
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import {
+  getActiveBusinessFromDatabase,
+  getTransactionInBusinessFromDatabase,
+} from "@/shared/selectors/prisma-functions";
 import { createEntrySchema } from "@/features/entries/types/create-entry-schema";
 import { getAllocations } from "@/features/entries/services/entry-writes";
 
@@ -12,21 +16,17 @@ async function getActiveBusinessId() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
 
-  return prisma.business.findFirst({
-    where: { ownerId: session.user.id },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-    select: { id: true },
-  });
+  return getActiveBusinessFromDatabase(session.user.id);
 }
 
 export async function deleteTransactionAction(transactionId: string) {
   const business = await getActiveBusinessId();
   if (!business) return { error: "Please sign in again." };
 
-  const transaction = await prisma.transaction.findFirst({
-    where: { id: transactionId, businessId: business.id },
-    select: { id: true },
-  });
+  const transaction = await getTransactionInBusinessFromDatabase(
+    business.id,
+    transactionId,
+  );
   if (!transaction) return { error: "Transaction not found." };
 
   await prisma.transaction.delete({ where: { id: transaction.id } });
@@ -49,10 +49,10 @@ export async function updateTransactionAction(
   if (!business) return { error: "Please sign in again." };
 
   const entry = parsed.data;
-  const existing = await prisma.transaction.findFirst({
-    where: { id: transactionId, businessId: business.id },
-    select: { id: true, customerId: true, type: true },
-  });
+  const existing = await getTransactionInBusinessFromDatabase(
+    business.id,
+    transactionId,
+  );
   if (!existing) return { error: "Transaction not found." };
 
   if (existing.customerId !== entry.customerId) {
