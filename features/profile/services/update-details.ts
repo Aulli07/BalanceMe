@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 import {
   businessDetailsSchema,
   type BusinessDetails,
@@ -26,10 +27,7 @@ export async function saveBusinessDetails(details: BusinessDetails) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Please sign in." };
 
-  const business = await prisma.business.findFirst({
-    where: { ownerId: session.user.id },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-  });
+  const business = await getActiveBusinessFromDatabase(session.user.id);
   if (!business) return { error: "Business not found." };
 
   await prisma.$transaction([
