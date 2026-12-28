@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
+import { auth } from "@/lib/auth";
 
 import { getCustomerDetailData } from "@/features/customers/services/get-customer-detail-data";
 import { AiInsight } from "@/features/customers/ui/ai-insight";
@@ -9,8 +10,10 @@ import { CustomerStatsCards } from "@/features/customers/ui/customer-stats";
 import { DetailTopbar } from "@/features/customers/ui/detail-topbar";
 import { InteractionChart } from "@/features/customers/ui/interaction-chart";
 import { CustomerTransactionHistory } from "@/features/customers/ui/transaction-history";
-import { auth } from "@/lib/auth";
-import prisma from "@/lib/prisma";
+
+import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
+
+
 
 export default async function CustomerPage({
   params,
@@ -20,12 +23,8 @@ export default async function CustomerPage({
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) notFound();
 
-  const business = await prisma.business.findFirst({
-    where: { ownerId: session.user.id },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-    select: { id: true },
-  });
-  if (!business) notFound();
+  const business = await getActiveBusinessFromDatabase(session.user.id);
+  if (!business) redirect("/onboarding/business");
 
   const { customerId } = await params;
   const data = await getCustomerDetailData(business.id, customerId);

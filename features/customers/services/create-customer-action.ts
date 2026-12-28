@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { customerInputSchema, type AddCustomerInput } from "../types/customer-input";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 
 export async function createCustomerAction(input: AddCustomerInput) {
   const parsedInput = customerInputSchema.safeParse(input);
@@ -20,11 +21,7 @@ export async function createCustomerAction(input: AddCustomerInput) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Please sign in to add a customer." };
 
-  const business = await prisma.business.findFirst({
-    where: { ownerId: session.user.id },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-    select: { id: true },
-  });
+  const business = await getActiveBusinessFromDatabase(session.user.id);
   if (!business) return { error: "Set up a business before adding customers." };
 
   const name = customerInput.name;

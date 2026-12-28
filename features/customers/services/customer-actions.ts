@@ -6,17 +6,17 @@ import { z } from "zod";
 
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import {
+  getActiveBusinessFromDatabase,
+  getCustomerInBusinessFromDatabase,
+} from "@/shared/selectors/prisma-functions";
 import { customerInputSchema } from "../types/customer-input";
 
 async function getBusinessId() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Please sign in.", businessId: null };
 
-  const business = await prisma.business.findFirst({
-    where: { ownerId: session.user.id },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-    select: { id: true },
-  });
+  const business = await getActiveBusinessFromDatabase(session.user.id);
   if (!business) {
     return { error: "Set up a business before managing customers.", businessId: null };
   }
@@ -50,10 +50,10 @@ export async function updateCustomerAction(
   const { error, businessId } = await getBusinessId();
   if (error || !businessId) return { error };
 
-  const customer = await prisma.customer.findFirst({
-    where: { id: parsedId.data, businessId },
-    select: { id: true },
-  });
+  const customer = await getCustomerInBusinessFromDatabase(
+    businessId,
+    parsedId.data,
+  );
   if (!customer) return { error: "Customer not found." };
 
   const duplicate = await prisma.customer.findFirst({
