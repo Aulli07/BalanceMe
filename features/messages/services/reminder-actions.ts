@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import prisma from "@/lib/prisma";
 import { getNotificationContext } from "@/features/notifications/services/notification-context";
+import { getCustomerInBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 
 const customerIdSchema = z.string().min(1);
 const reminderSchema = z
@@ -35,10 +36,10 @@ export async function saveCustomerReminderAction(
   const { businessId, error } = await getNotificationContext();
   if (error || !businessId) return { error };
 
-  const customer = await prisma.customer.findFirst({
-    where: { id: parsedId.data, businessId },
-    select: { id: true, name: true },
-  });
+  const customer = await getCustomerInBusinessFromDatabase(
+    businessId,
+    parsedId.data,
+  );
   if (!customer) return { error: "Customer not found." };
 
   const scheduledAt = new Date();
@@ -87,10 +88,10 @@ export async function recordCustomerReminderAction(
   const { businessId, error } = await getNotificationContext();
   if (error || !businessId) return { error };
 
-  const customer = await prisma.customer.findFirst({
-    where: { id: parsedId.data, businessId },
-    select: { id: true, name: true },
-  });
+  const customer = await getCustomerInBusinessFromDatabase(
+    businessId,
+    parsedId.data,
+  );
   if (!customer) return { error: "Customer not found." };
 
   const sentAt = new Date();
