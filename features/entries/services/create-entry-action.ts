@@ -5,6 +5,10 @@ import { headers } from "next/headers";
 import { DEFAULT_SALE_DUE_DAYS } from "@/features/notifications/constants";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import {
+  getActiveBusinessFromDatabase,
+  getCustomerInBusinessFromDatabase,
+} from "@/shared/selectors/prisma-functions";
 import { formatNaira } from "@/shared/utils/format-naira";
 import {
   createEntrySchema,
@@ -29,18 +33,14 @@ export async function createEntryAction(input: unknown) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Please sign in to add an entry." };
 
-  const business = await prisma.business.findFirst({
-    where: { ownerId: session.user.id },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-    select: { id: true },
-  });
+  const business = await getActiveBusinessFromDatabase(session.user.id);
 
   if (!business) return { error: "Set up a business before adding entries." };
 
-  const customer = await prisma.customer.findFirst({
-    where: { id: entry.customerId, businessId: business.id },
-    select: { id: true, name: true },
-  });
+  const customer = await getCustomerInBusinessFromDatabase(
+    business.id,
+    entry.customerId,
+  );
   if (!customer)
     return { error: "This customer does not belong to your business." };
 

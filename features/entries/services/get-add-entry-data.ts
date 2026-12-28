@@ -1,6 +1,7 @@
 "server-only";
 
 import prisma from "@/lib/prisma";
+import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 import type { Customer, SaleTransaction } from "@/shared/types/domain";
 
 export type AddEntryData = {
@@ -11,11 +12,7 @@ export type AddEntryData = {
 export async function getAddEntryData(
   ownerId: string,
 ): Promise<AddEntryData | null> {
-  const business = await prisma.business.findFirst({
-    where: { ownerId },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-    select: { id: true },
-  });
+  const business = await getActiveBusinessFromDatabase(ownerId);
   if (!business) return null;
 
   const records = await prisma.customer.findMany({

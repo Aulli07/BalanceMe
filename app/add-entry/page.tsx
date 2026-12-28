@@ -5,6 +5,7 @@ import { AddEntryForm } from "@/features/entries/components/add-entry-form";
 import { getAddEntryData } from "@/features/entries/services/get-add-entry-data";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 
 export default async function AddEntryPage({
   searchParams,
@@ -39,10 +40,7 @@ export default async function AddEntryPage({
   let initialSelectedPurchases: typeof outstandingPurchases = [];
 
   if (transactionId) {
-    const business = await prisma.business.findFirst({
-      where: { ownerId: session.user.id },
-      select: { id: true },
-    });
+    const business = await getActiveBusinessFromDatabase(session.user.id);
     const transaction = business
       ? await prisma.transaction.findFirst({
           where: { id: transactionId, businessId: business.id },
