@@ -4,15 +4,13 @@ import { redirect } from "next/navigation";
 import { BusinessDetailsForm } from "@/features/profile/components/business-details-form";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 
 export default async function BusinessDetailsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in");
 
-  const business = await prisma.business.findFirst({
-    where: { ownerId: session.user.id },
-    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-  });
+  const business = await getActiveBusinessFromDatabase(session.user.id);
   if (!business) redirect("/onboarding/business");
   const user = await prisma.user.findUnique({ where: { id: session.user.id } });
 

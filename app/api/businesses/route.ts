@@ -3,6 +3,7 @@ import { businessDetailsSchema } from "@/features/business-setup/types/business-
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -29,10 +30,7 @@ export async function POST(request: Request) {
   }
 
   const { name, category, phone, address } = result.data;
-  const existingBusiness = await prisma.business.findFirst({
-    where: { ownerId: userId },
-    select: { id: true },
-  });
+  const existingBusiness = await getActiveBusinessFromDatabase(userId);
 
   const business = await prisma.business.create({
     data: {
