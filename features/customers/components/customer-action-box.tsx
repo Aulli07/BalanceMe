@@ -118,10 +118,10 @@ export function CustomerActionBox({
                 type="button"
                 disabled={pending}
                 onClick={() => void runAction(() => onDelete())}
-                className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-left font-semibold text-[var(--cancel-red)] hover:bg-[var(--subtle-surface)] disabled:opacity-50"
+                className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-left font-semibold hover:bg-[var(--subtle-surface)] disabled:opacity-50"
               >
                 <LuTrash2 className="size-5" />
-                {pending ? "Working…" : "Delete customer"}
+                {pending ? "Deleting…" : "Delete"}
               </button>
             </div>
             {error && (
