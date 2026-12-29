@@ -3,17 +3,19 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LuArrowLeft, LuSearch, LuUsersRound } from "react-icons/lu";
+import { formatNaira } from "@/shared/utils/format-naira";
 import { useOwingCustomers } from "../hooks/use-owing-customers";
+import { persistCustomerReminder } from "../services/save-customer-reminder";
+import { sendCustomerReminder } from "../services/send-customer-reminder";
 import type { OwingCustomer, OwingSort } from "../types";
 import { OwingCustomerCard } from "./owing-customer-card";
 import { ReminderSheet } from "./reminder-sheet";
-import { formatNaira } from "@/shared/utils/format-naira";
-import { channelLabel, normalizeNigerianPhone } from "../utils";
-import {
-  recordCustomerReminderAction,
-  saveCustomerReminderAction,
-} from "../services/reminder-actions";
 
+/**
+ * Interactive screen for reviewing customers with outstanding balances,
+ * drafting payment reminders, sending them via WhatsApp/SMS/Email, and
+ * scheduling follow-up reminder dates.
+ */
 export function OwingCustomersPage({
   customers: initialCustomers,
   businessName,
@@ -41,68 +43,48 @@ export function OwingCustomersPage({
     recordReminder,
   } = useOwingCustomers(initialCustomers, businessName);
 
+  // Recompute the visible list only when sort order, search query, or data changes.
   const visibleCustomers = useMemo(
     () => getSortedCustomers(sort, query),
     [getSortedCustomers, query, sort],
   );
 
+  /** Briefly displays a status message at the bottom of the screen. */
   const showToast = (message: string) => {
     setToast(message);
     window.setTimeout(() => setToast(""), 2600);
   };
 
-  const sendMessage = async (customer: OwingCustomer) => {
+  /** Launches the selected messaging channel and records the reminder attempt. */
+  const handleSendMessage = async (customer: OwingCustomer) => {
     const state = messages[customer.id];
     if (!state) return;
-    const { channel, message } = state;
-    let url: string | null = null;
 
-    if (channel === "whatsapp" && customer.phone) {
-      url = `https://wa.me/${normalizeNigerianPhone(customer.phone)}?text=${encodeURIComponent(message)}`;
-    } else if (channel === "sms" && customer.phone) {
-      url = `sms:${customer.phone.replace(/\s/g, "")}?body=${encodeURIComponent(message)}`;
-    } else if (channel === "email" && customer.email) {
-      url = `mailto:${customer.email}?subject=${encodeURIComponent(`Payment reminder from ${businessName}`)}&body=${encodeURIComponent(message)}`;
-    }
-
-    if (!url) {
-      showToast(
-        `Add ${channel === "email" ? "an email address" : "a phone number"} first.`,
-      );
-      return;
-    }
-
-    window.open(url, "_blank", "noopener,noreferrer");
-    try {
-      const result = await recordCustomerReminderAction(customer.id, channel);
-      if (result.error) {
-        showToast(result.error);
-        return;
-      }
-      recordReminder(customer.id, channel);
-      showToast(`Opening ${channelLabel(channel)}…`);
-    } catch {
-      showToast("Could not record the reminder attempt.");
-    }
+    const feedback = await sendCustomerReminder({
+      customer,
+      channel: state.channel,
+      message: state.message,
+      businessName,
+      onRecorded: recordReminder,
+    });
+    showToast(feedback);
   };
 
-  const saveReminderToDatabase = async (
+  /** Persists a reminder schedule change to the database and syncs UI state. */
+  const handleSaveReminder = async (
     customerId: string,
     reminder: OwingCustomer["reminder"],
   ) => {
-    try {
-      const result = await saveCustomerReminderAction(
-        customerId,
-        reminder ?? null,
-      );
-      if (result.error) return result;
+    const result = await persistCustomerReminder({
+      customerId,
+      reminder,
+      onSaved: saveReminder,
+    });
 
-      saveReminder(customerId, reminder);
+    if (!result.error) {
       showToast(reminder ? "Reminder saved." : "Reminder cleared.");
-      return result;
-    } catch {
-      return { error: "Could not save the reminder. Please try again." };
     }
+    return result;
   };
 
   return (
@@ -207,7 +189,7 @@ export function OwingCustomersPage({
                 }
                 onChannelChange={(channel) => setChannel(customer.id, channel)}
                 onReset={() => resetMessage(customer)}
-                onSend={() => void sendMessage(customer)}
+                onSend={() => void handleSendMessage(customer)}
                 onReminder={() => setReminderCustomer(customer)}
               />
             ))}
@@ -220,7 +202,7 @@ export function OwingCustomersPage({
           key={reminderCustomer.id}
           customer={reminderCustomer}
           onClose={() => setReminderCustomer(null)}
-          onSave={saveReminderToDatabase}
+          onSave={handleSaveReminder}
         />
       )}
       {toast && (
