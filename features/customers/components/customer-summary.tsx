@@ -2,11 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LuPin } from "react-icons/lu";
+import { LuCircleDollarSign, LuPin } from "react-icons/lu";
 
 import { AddCustomerSheet } from "./add-customer-sheet";
 import { CustomerEllipsisMenu } from "./customer-ellipsis-menu";
-import { getOwingAgeLabel } from "@/features/dashboard/utils/get-dash-utils";
 import { getInitialsOfName } from "@/shared/utils/get-initials";
 import type { CustomerListItem } from "../types/customer-list";
 import { NoCustomersUi } from "../ui/no-customers";
@@ -62,17 +61,14 @@ export function CustomerSummary({
                     aria-label="Pinned customer"
                   />
                 )}
+                {customer.owedAmount > 0 && (
+                  <LuCircleDollarSign
+                    className="size-4 shrink-0 text-[var(--cancel-red)]"
+                    aria-label="Owes the business"
+                  />
+                )}
               </span>
             </span>
-            {customer.oldestOutstandingAt ? (
-              <span className="shrink-0 rounded-lg border border-[var(--cancel-red)]/30 dark:bg-[var(--bg-red)] px-2.5 py-1.5 text-right text-[11px] font-bold text-[var(--cancel-red)]">
-                {getOwingAgeLabel(customer.oldestOutstandingAt)}
-              </span>
-            ) : (
-              <span className="shrink-0 rounded-lg bg-[var(--subtle-surface)] px-2.5 py-1 text-right text-xs font-bold text-[var(--forest)]">
-                Settled
-              </span>
-            )}
           </Link>
           <CustomerEllipsisMenu
             customer={customer}

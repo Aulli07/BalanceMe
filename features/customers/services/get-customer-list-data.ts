@@ -1,6 +1,7 @@
 import "server-only";
 
 import prisma from "@/lib/prisma";
+import { getOutstandingAmount } from "@/shared/selectors/get-outstanding-amount";
 import type { CustomerListItem } from "../types/customer-list";
 
 export async function getCustomerListData(
@@ -52,11 +53,10 @@ export async function getCustomerListData(
         (total, allocation) => total + allocation.debtAmountPaid.toNumber(),
         0,
       );
-      const outstandingAmount = Math.max(
-        0,
-        transaction.sale.productPrice.toNumber() -
-          transaction.sale.amountPaid.toNumber() -
-          allocatedAmount,
+      const outstandingAmount = getOutstandingAmount(
+        transaction.sale.productPrice.toNumber(),
+        transaction.sale.amountPaid.toNumber(),
+        allocatedAmount,
       );
 
       if (outstandingAmount === 0) continue;
