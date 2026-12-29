@@ -5,6 +5,7 @@ import {
   LuBuilding2,
   LuChevronRight,
   LuCircleHelp,
+  LuLogOut,
   LuMessageCircle,
   LuMoon,
   LuSend,
@@ -12,16 +13,21 @@ import {
 } from "react-icons/lu";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useTheme } from "next-themes";
+import { authClient } from "@/lib/auth-client";
 
 export function ProfileSections() {
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
 
   /* The mounted state element is used alongside useEffect due to the light/dark mode changes. 
   Once in effect, it displays the header UI*/
   const [mounted, setMounted] = useState<boolean>(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -116,6 +122,38 @@ export function ProfileSections() {
             subtitle="Understand how your records stay yours"
           />
         </div>
+      </section>
+
+      <section className="mt-8 pb-6" aria-label="Sign out">
+        <button
+          type="button"
+          disabled={isSigningOut}
+          onClick={async () => {
+            setIsSigningOut(true);
+            setSignOutFailed(false);
+
+            try {
+              const { error } = await authClient.signOut();
+              if (error) throw error;
+              router.replace("/");
+            } catch {
+              setSignOutFailed(true);
+              setIsSigningOut(false);
+            }
+          }}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--red)] px-4 py-3 text-sm font-bold text-[var(--ink)] transition-opacity active:scale-[.985] disabled:cursor-wait disabled:opacity-60"
+        >
+          <LuLogOut className="size-4" aria-hidden="true" />
+          {isSigningOut ? "Signing out…" : "Sign Out"}
+        </button>
+        {signOutFailed && (
+          <p
+            className="mt-2 text-center text-xs font-medium text-[var(--red)]"
+            role="alert"
+          >
+            Sign out failed. Please try again.
+          </p>
+        )}
       </section>
     </>
   );
