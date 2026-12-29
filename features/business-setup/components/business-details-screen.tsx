@@ -6,6 +6,7 @@ import { LuArrowRight, LuBuilding2 } from "react-icons/lu";
 import { useRouter } from "next/navigation";
 
 import { AuthField } from "@/features/auth/ui/auth-field";
+import { createBusiness } from "../services/business-service";
 import {
   businessDetailsSchema,
   type BusinessDetailsFields,
@@ -33,17 +34,9 @@ export function BusinessDetailsScreen() {
 
   const onSubmit: SubmitHandler<BusinessDetailsFields> = async (data) => {
     try {
-      const response = await fetch("/api/businesses", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const result: { error?: string } = await response.json();
-
-      if (!response.ok) {
-        setError("root", {
-          message: result.error ?? "Unable to submit business details.",
-        });
+      const { error } = await createBusiness(data);
+      if (error) {
+        setError("root", { message: error });
         return;
       }
 

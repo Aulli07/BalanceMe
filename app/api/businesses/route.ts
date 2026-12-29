@@ -45,3 +45,6 @@ export async function POST(request: Request) {
   
   return NextResponse.json({ message: "Business created successfully.", business });
 }
+
+
+
