@@ -10,6 +10,7 @@ import { CustomerStatsCards } from "@/features/customers/ui/customer-stats";
 import { DetailTopbar } from "@/features/customers/ui/detail-topbar";
 import { InteractionChart } from "@/features/customers/ui/interaction-chart";
 import { CustomerTransactionHistory } from "@/features/customers/ui/transaction-history";
+import { CustomerReminderControls } from "@/features/customers/ui/customer-reminder-controls";
 
 import { getActiveBusinessFromDatabase } from "@/shared/selectors/prisma-functions";
 
@@ -52,6 +53,11 @@ export default async function CustomerPage({
         <CustomerStatsCards stats={data.stats} />
         <AiInsight name={data.customer.name} repaidPercent={repaidPercent} />
         <InteractionChart months={data.months} stats={data.stats} />
+        <CustomerReminderControls
+          customer={data.customer}
+          owedAmount={data.stats.owesNowAmount}
+          businessName={business.name}
+        />
         <CustomerTransactionHistory transactions={data.transactions} />
       </section>
     </main>
