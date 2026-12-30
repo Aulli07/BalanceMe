@@ -8,7 +8,6 @@ import {
   LuLogOut,
   LuMessageCircle,
   LuMoon,
-  LuSend,
   LuShieldCheck,
 } from "react-icons/lu";
 
@@ -69,13 +68,6 @@ export function ProfileSections() {
           Your account
         </h2>
         <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
-          <SettingRow
-            href="/messages"
-            icon={LuSend}
-            title="Message owing customers"
-            subtitle="Send follow-ups and manage reminders"
-          />
-          <div className="border-t border-[var(--line)]" />
           <SettingRow
             href="/profile/business-details"
             icon={LuBuilding2}
@@ -164,7 +156,6 @@ function SettingRow({
   title,
   subtitle,
   value,
-  message = false,
   href,
   onClick,
 }: {
@@ -172,7 +163,6 @@ function SettingRow({
   title: string;
   subtitle: string;
   value?: string;
-  message?: boolean;
   href?: string;
   onClick?: () => void;
 }) {
@@ -182,7 +172,7 @@ function SettingRow({
   const content = (
     <>
       <span
-        className={`grid size-7 shrink-0 place-items-center rounded-[11px] ${message ? "bg-[var(--red)] text-[var(--ink)]" : "bg-[var(--subtle-surface)] text-[var(--forest)]"}`}
+        className="grid size-7 shrink-0 place-items-center rounded-[11px] bg-[var(--subtle-surface)] text-[var(--forest)]"
       >
         <Icon className="size-5" aria-hidden="true" />
       </span>
