@@ -1,7 +1,11 @@
 import "server-only";
 
 import prisma from "@/lib/prisma";
-import { getOutstandingAmount } from "@/shared/selectors/get-outstanding-amount";
+import {
+  calculateCustomerListOwedAmount,
+  countCustomerSales,
+  type CustomerListSaleRecord,
+} from "../selectors/customer-list-summary";
 import type { CustomerListItem } from "../types/customer-list";
 
 export async function getCustomerListData(
@@ -18,10 +22,6 @@ export async function getCustomerListData(
       phone: true,
       email: true,
       avatarUrl: true,
-      reminderDate: true,
-      reminderNote: true,
-      lastRemindedChannel: true,
-      lastRemindedAt: true,
       createdAt: true,
       updatedAt: true,
       transactions: {
@@ -43,30 +43,19 @@ export async function getCustomerListData(
   });
 
   return customers.map((customer) => {
-    let owedAmount = 0;
-    let oldestOutstandingAt: string | null = null;
-
-    for (const transaction of customer.transactions) {
-      if (!transaction.sale) continue;
-
-      const allocatedAmount = transaction.allocatedPayments.reduce(
-        (total, allocation) => total + allocation.debtAmountPaid.toNumber(),
-        0,
-      );
-      const outstandingAmount = getOutstandingAmount(
-        transaction.sale.productPrice.toNumber(),
-        transaction.sale.amountPaid.toNumber(),
-        allocatedAmount,
-      );
-
-      if (outstandingAmount === 0) continue;
-
-      owedAmount += outstandingAmount;
-      const createdAt = transaction.createdAt.toISOString();
-      if (!oldestOutstandingAt || createdAt < oldestOutstandingAt) {
-        oldestOutstandingAt = createdAt;
-      }
-    }
+    const transactions: CustomerListSaleRecord[] = customer.transactions.map(
+      (transaction) => ({
+        sale: transaction.sale
+          ? {
+              productPrice: transaction.sale.productPrice.toNumber(),
+              amountPaid: transaction.sale.amountPaid.toNumber(),
+            }
+          : null,
+        allocatedPayments: transaction.allocatedPayments.map((allocation) => ({
+          debtAmountPaid: allocation.debtAmountPaid.toNumber(),
+        })),
+      }),
+    );
 
     return {
       id: customer.id,
@@ -76,24 +65,10 @@ export async function getCustomerListData(
       phone: customer.phone ?? undefined,
       email: customer.email ?? undefined,
       avatarUrl: customer.avatarUrl ?? undefined,
-      reminder: customer.reminderDate
-        ? {
-            date: customer.reminderDate.toISOString(),
-            note: customer.reminderNote ?? undefined,
-          }
-        : undefined,
-      lastReminded:
-        customer.lastRemindedAt && customer.lastRemindedChannel
-          ? {
-              channel: customer.lastRemindedChannel,
-              at: customer.lastRemindedAt.toISOString(),
-            }
-          : undefined,
       createdAt: customer.createdAt.toISOString(),
       updatedAt: customer.updatedAt.toISOString(),
-      owedAmount,
-      oldestOutstandingAt,
-      saleCount: customer.transactions.length,
+      owedAmount: calculateCustomerListOwedAmount(transactions),
+      saleCount: countCustomerSales(transactions),
     };
   });
 }
