@@ -2,7 +2,7 @@ import Image from "next/image";
 import { LuMessageCircle, LuPhone } from "react-icons/lu";
 import type { Customer } from "@/shared/types/domain";
 import { getInitialsOfName } from "@/shared/utils/get-initials";
-import { normalizeNigerianPhone } from "@/features/messages/utils";
+import { normalizeNigerianPhone } from "@/features/customers/utils";
 
 export function CustomerProfile({ customer }: { customer: Customer }) {
   const callNumber = customer.phone?.replace(/[^\d+]/g, "");
