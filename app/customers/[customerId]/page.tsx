@@ -3,7 +3,7 @@ import { redirect, notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 
 import { getCustomerDetailData } from "@/features/customers/services/get-customer-detail-data";
-import { AiInsight } from "@/features/customers/ui/ai-insight";
+import { CustomerAiSuggestions } from "@/features/customers/components/customer-ai-suggestions";
 import { BalanceCard } from "@/features/customers/ui/balance-card";
 import { CustomerProfile } from "@/features/customers/ui/customer-profile";
 import { CustomerStatsCards } from "@/features/customers/ui/customer-stats";
@@ -51,13 +51,13 @@ export default async function CustomerPage({
           paidTotalAmount={data.stats.paidTotalAmount}
         />
         <CustomerStatsCards stats={data.stats} />
-        <AiInsight name={data.customer.name} repaidPercent={repaidPercent} />
         <InteractionChart months={data.months} stats={data.stats} />
         <CustomerReminderControls
           customer={data.customer}
           owedAmount={data.stats.owesNowAmount}
           businessName={business.name}
         />
+        <CustomerAiSuggestions customerName={data.customer.name} />
         <CustomerTransactionHistory transactions={data.transactions} />
       </section>
     </main>
