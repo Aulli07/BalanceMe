@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  LuDatabase,
   LuLockKeyhole,
   LuShieldCheck,
   LuUserCheck,
@@ -20,12 +19,6 @@ const PRIVACY_PRINCIPLES = [
     title: "Customer details stay private",
     description:
       "Customer names, phone numbers, and emails are only used to display their ledger and send reminders you choose to trigger.",
-  },
-  {
-    icon: LuDatabase,
-    title: "Voice & AI processing",
-    description:
-      "Voice notes and BallyAI questions are processed only to transcribe entries or answer questions about your business data.",
   },
 ];
 
