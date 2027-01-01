@@ -10,6 +10,10 @@ import {
 } from "../services/customer-actions";
 import type { CustomerListItem } from "../types/customer-list";
 
+
+// This component renders an ellipsis menu for customer actions such as editing, pinning/unpinning, and deleting a customer. 
+// It manages the open/close state of the menu, handles outside clicks and escape key presses to close the menu, and runs the respective actions when buttons are clicked.
+
 export function CustomerEllipsisMenu({
   customer,
   onEdit,
@@ -25,12 +29,14 @@ export function CustomerEllipsisMenu({
   useEffect(() => {
     if (!open) return;
 
+    // Handle outside clicks
     function handleOutsideClick(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     }
 
+    // Handle escape key press
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape" && !pending) setOpen(false);
     }
@@ -43,6 +49,7 @@ export function CustomerEllipsisMenu({
     };
   }, [open, pending]);
 
+  // This is for running the different actions like a function that does for all
   async function runAction(
     action: () => Promise<{ error: string | null }>,
   ) {
