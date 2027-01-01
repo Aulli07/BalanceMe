@@ -1,6 +1,4 @@
-"use client";
-
-import { LuArrowLeft, LuSparkles } from "react-icons/lu";
+import { LuArrowLeft } from "react-icons/lu";
 import Link from "next/link";
 
 
@@ -21,13 +19,6 @@ export function AiChatbotHeader() {
         </h1>
       </div>
 
-      <button
-        type="button"
-        aria-label="AI chat options"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-[#eaf1de] text-[var(--forest)] transition-transform active:scale-95"
-      >
-        <LuSparkles className="size-5" strokeWidth={1.9} aria-hidden="true" />
-      </button>
     </header>
   );
 }
